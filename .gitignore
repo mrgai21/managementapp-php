@@ -1,0 +1,18 @@
+# local configuration (database user and password)
+app/config.php
+
+# local overrides and secrets
+.env
+.env.*
+*.local.php
+
+# logs and editor / OS files
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# database dumps
+*.sql.gz
+*.dump
