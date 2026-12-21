@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings &middot; AL-ARABI Shipment System</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <header class="topbar" id="topbar"></header>
+    <main class="app-body" id="page-body">
+
+<div class="page-head">
+    <div>
+        <div class="page-title">Settings</div>
+        <div class="page-date"><span class="js-today"></span></div>
+    </div>
+    <div class="page-actions">
+            <button class="btn btn-primary" id="btn-save">Save settings</button>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <div class="panel-title">Company and pricing defaults</div>
+    </div>
+    <div class="panel-body">
+        <form id="settings-form" class="form-grid"></form>
+    </div>
+</div>
+    </main>
+</div>
+
+<div class="modal-backdrop" id="ar-modal">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title" id="ar-modal-title">Details</div>
+            <button type="button" class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body" id="ar-modal-body"></div>
+        <div class="modal-foot" id="ar-modal-foot"></div>
+    </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/pages/settings.js"></script>
+</body>
+</html>

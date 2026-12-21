@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Orders &middot; AL-ARABI Shipment System</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <header class="topbar" id="topbar"></header>
+    <main class="app-body" id="page-body">
+
+<div class="page-head">
+    <div>
+        <div class="page-title">Manage Orders</div>
+        <div class="page-date"><span class="js-today"></span></div>
+    </div>
+    <div class="page-actions">
+            <button class="btn btn-primary" id="btn-new-order">New order</button>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="tabs" id="status-tabs">
+        <button class="tab active" data-status="">All orders</button>
+        <button class="tab" data-status="new">New</button>
+        <button class="tab" data-status="pending">Pending</button>
+        <button class="tab" data-status="shipping">Out for delivery</button>
+        <button class="tab" data-status="delivered">Delivered</button>
+        <button class="tab" data-status="cancelled">Cancelled</button>
+    </div>
+
+    <div class="filter-bar">
+        <div class="field grow">
+            <label for="f-q">Search</label>
+            <input type="search" id="f-q" placeholder="Order number, customer, phone or trader">
+        </div>
+            <div class="field admin-only">
+                <label for="f-trader">Trader</label>
+                <select id="f-trader"><option value="">All traders</option></select>
+            </div>
+        <div class="field">
+            <label for="f-city">City</label>
+            <select id="f-city"><option value="">All cities</option></select>
+        </div>
+            <div class="field admin-only">
+                <label for="f-agent">Delivery agent</label>
+                <select id="f-agent"><option value="">All agents</option></select>
+            </div>
+        <div class="field">
+            <label for="f-from">From</label>
+            <input type="date" id="f-from">
+        </div>
+        <div class="field">
+            <label for="f-to">To</label>
+            <input type="date" id="f-to">
+        </div>
+        <button class="btn btn-blue" id="btn-filter">Search</button>
+        <button class="btn btn-ghost" id="btn-reset">Reset</button>
+    </div>
+
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+            <tr>
+                <th>Order</th>
+                <th>Trader</th>
+                <th>Customer</th>
+                <th>City</th>
+                <th class="num">Order cost</th>
+                <th class="num">Shipping</th>
+                <th>Agent</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody id="orders-body"></tbody>
+        </table>
+    </div>
+    <div class="pagination" id="orders-paging"></div>
+</div>
+    </main>
+</div>
+
+<div class="modal-backdrop" id="ar-modal">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title" id="ar-modal-title">Details</div>
+            <button type="button" class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body" id="ar-modal-body"></div>
+        <div class="modal-foot" id="ar-modal-foot"></div>
+    </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/pages/orders.js"></script>
+</body>
+</html>

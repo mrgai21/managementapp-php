@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Financial Reports &middot; AL-ARABI Shipment System</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <header class="topbar" id="topbar"></header>
+    <main class="app-body" id="page-body">
+
+<div class="page-head">
+    <div>
+        <div class="page-title">Financial Report</div>
+        <div class="page-date"><span class="js-today"></span></div>
+    </div>
+    <div class="page-actions">
+        <button class="btn btn-green" id="btn-print">Print / PDF</button>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <div class="panel-title">Report filter</div>
+    </div>
+    <div class="filter-bar">
+        <div class="field">
+            <label for="f-from">From</label>
+            <input type="date" id="f-from" value="">
+        </div>
+        <div class="field">
+            <label for="f-to">To</label>
+            <input type="date" id="f-to" value="">
+        </div>
+            <div class="field admin-only">
+                <label for="f-trader">Trader</label>
+                <select id="f-trader"><option value="">All traders</option></select>
+            </div>
+            <div class="field">
+                <label for="f-agent">Delivery agent</label>
+                <select id="f-agent"><option value="">All agents</option></select>
+            </div>
+            <div class="field">
+                <label for="f-branch">Branch</label>
+                <select id="f-branch"><option value="">All branches</option></select>
+            </div>
+        <button class="btn btn-blue" id="btn-run">Run report</button>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-icon bg-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V4M4 20h16"/><path d="M8 17V11M12 17V7M16 17v-4"/></svg>
+        </div>
+        <div>
+            <div class="stat-label">Net profit</div>
+            <div class="stat-value" id="c-net">-</div>
+            <div class="stat-note">after agent commission</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+        </div>
+        <div>
+            <div class="stat-label">Cash collected</div>
+            <div class="stat-value" id="c-collected">-</div>
+            <div class="stat-note">from delivered orders</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
+        </div>
+        <div>
+            <div class="stat-label">Shipping revenue</div>
+            <div class="stat-value" id="c-shipping">-</div>
+            <div class="stat-note">zone fees charged</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3h4"/></svg>
+        </div>
+        <div>
+            <div class="stat-label">COD + handling fees</div>
+            <div class="stat-value" id="c-fees">-</div>
+            <div class="stat-note">charged to traders</div>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <div class="panel-title">Net profit per day</div>
+    </div>
+    <div class="chart-box" id="report-chart"></div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <div class="panel-title">Delivery agents - what each one owes the company</div>
+    </div>
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+            <tr>
+                <th>Agent</th>
+                <th class="num">Orders</th>
+                <th class="num">Delivered</th>
+                <th class="num">Cash collected</th>
+                <th class="num">Commission</th>
+                <th class="num">Owes the company</th>
+            </tr>
+            </thead>
+            <tbody id="agents-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <div class="panel-title">Traders - what each one is billed</div>
+    </div>
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+            <tr>
+                <th>Trader</th>
+                <th class="num">Orders</th>
+                <th class="num">Delivered</th>
+                <th class="num">Returned</th>
+                <th class="num">Shipping</th>
+                <th class="num">COD + handling</th>
+                <th class="num">Rejection</th>
+                <th class="num">Total billed</th>
+            </tr>
+            </thead>
+            <tbody id="traders-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-body small muted" id="report-note"></div>
+</div>
+    </main>
+</div>
+
+<div class="modal-backdrop" id="ar-modal">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title" id="ar-modal-title">Details</div>
+            <button type="button" class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body" id="ar-modal-body"></div>
+        <div class="modal-foot" id="ar-modal-foot"></div>
+    </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/pages/reports.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Permissions &middot; AL-ARABI Shipment System</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <header class="topbar" id="topbar"></header>
+    <main class="app-body" id="page-body">
+
+<div class="page-head">
+    <div>
+        <div class="page-title">Manage Permissions</div>
+        <div class="page-date"><span class="js-today"></span></div>
+    </div>
+    <div class="page-actions">
+            <button class="btn btn-primary" id="btn-save">Save changes</button>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <div class="panel-title">What each account type can do</div>
+    </div>
+    <div class="table-wrap">
+        <table class="data" id="perm-table">
+            <thead id="perm-head"></thead>
+            <tbody id="perm-body"></tbody>
+        </table>
+    </div>
+    <div class="panel-body small muted">
+        A role that cannot open a screen cannot add or edit inside it. The admin role always keeps access to
+        Permissions and the Control Panel so nobody can lock themselves out.
+    </div>
+</div>
+    </main>
+</div>
+
+<div class="modal-backdrop" id="ar-modal">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title" id="ar-modal-title">Details</div>
+            <button type="button" class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body" id="ar-modal-body"></div>
+        <div class="modal-foot" id="ar-modal-foot"></div>
+    </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/pages/permissions.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trader View &middot; AL-ARABI Shipment System</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <header class="topbar" id="topbar"></header>
+    <main class="app-body" id="page-body">
+
+<div class="page-head">
+    <div>
+        <div class="page-title">Trader View</div>
+        <div class="page-date"><span class="js-today"></span></div>
+    </div>
+    <div class="page-actions">
+            <button class="btn btn-primary" id="btn-new-order">New order</button>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-icon bg-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+        </div>
+        <div>
+            <div class="stat-label">Total orders</div>
+            <div class="stat-value" id="stat-total">-</div>
+            <div class="stat-note">all time</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+        </div>
+        <div>
+            <div class="stat-label">Delivered</div>
+            <div class="stat-value" id="stat-delivered">-</div>
+            <div class="stat-note">cash collected</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
+        </div>
+        <div>
+            <div class="stat-label">On the way</div>
+            <div class="stat-value" id="stat-shipping">-</div>
+            <div class="stat-note">with the courier</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+        </div>
+        <div>
+            <div class="stat-label">Returned</div>
+            <div class="stat-value" id="stat-cancelled">-</div>
+            <div class="stat-note">refused by the customer</div>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <div class="panel-title">My orders</div>
+            <div class="field admin-only" style="margin:0; min-width:220px">
+                <select id="f-trader"><option value="">All traders</option></select>
+            </div>
+    </div>
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>City</th>
+                <th class="num">Order cost</th>
+                <th class="num">Shipping</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+            </thead>
+            <tbody id="orders-body"></tbody>
+        </table>
+    </div>
+    <div class="pagination" id="paging"></div>
+</div>
+    </main>
+</div>
+
+<div class="modal-backdrop" id="ar-modal">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title" id="ar-modal-title">Details</div>
+            <button type="button" class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body" id="ar-modal-body"></div>
+        <div class="modal-foot" id="ar-modal-foot"></div>
+    </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/pages/trader-view.js"></script>
+</body>
+</html>

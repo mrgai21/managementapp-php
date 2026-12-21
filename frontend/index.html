@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Control Panel &middot; AL-ARABI Shipment System</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <header class="topbar" id="topbar"></header>
+    <main class="app-body" id="page-body">
+
+<div class="page-head">
+    <div>
+        <div class="page-title">Control Panel</div>
+        <div class="page-date"><span class="js-today"></span></div>
+    </div>
+    <div class="page-actions">
+        <button class="btn btn-ghost" id="btn-refresh">Refresh</button>
+            <a class="btn btn-primary" href="orders.html?new=1">New order</a>
+    </div>
+</div>
+
+<div class="stat-grid" id="stat-grid">
+    <div class="stat-card">
+        <div class="stat-icon bg-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+        </div>
+        <div>
+            <div class="stat-label">New orders</div>
+            <div class="stat-value" id="stat-new">-</div>
+            <div class="stat-note">waiting to be confirmed</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+        </div>
+        <div>
+            <div class="stat-label">Pending</div>
+            <div class="stat-value" id="stat-pending">-</div>
+            <div class="stat-note">confirmed with the trader</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
+        </div>
+        <div>
+            <div class="stat-label">Out for delivery</div>
+            <div class="stat-value" id="stat-shipping">-</div>
+            <div class="stat-note">with a delivery agent</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+        </div>
+        <div>
+            <div class="stat-label">Delivered</div>
+            <div class="stat-value" id="stat-delivered">-</div>
+            <div class="stat-note">cash collected</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+        </div>
+        <div>
+            <div class="stat-label">Cancelled</div>
+            <div class="stat-value" id="stat-cancelled">-</div>
+            <div class="stat-note">refused by the customer</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-slate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8 9V6a4 4 0 018 0v3"/></svg>
+        </div>
+        <div>
+            <div class="stat-label">Active traders</div>
+            <div class="stat-value" id="stat-traders">-</div>
+            <div class="stat-note"><span id="stat-agents">-</span> delivery agents</div>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-head">
+            <div class="panel-title">Net profit and orders - last 7 days</div>
+        </div>
+        <div class="chart-legend" id="perf-legend"></div>
+        <div class="chart-box" id="perf-chart"></div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <div class="panel-title">Orders by status</div>
+        </div>
+        <div class="chart-box" id="status-chart"></div>
+        <div class="chart-legend" id="status-legend" style="justify-content:center"></div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-head">
+            <div class="panel-title">Last orders</div>
+            <a class="btn btn-ghost btn-sm" href="orders.html">Show all</a>
+        </div>
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Trader</th>
+                    <th>Customer</th>
+                    <th class="num">Order cost</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody id="last-orders"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <div class="panel-title">Last actions</div>
+        </div>
+        <div class="feed" id="feed"></div>
+    </div>
+</div>
+    </main>
+</div>
+
+<div class="modal-backdrop" id="ar-modal">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title" id="ar-modal-title">Details</div>
+            <button type="button" class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body" id="ar-modal-body"></div>
+        <div class="modal-foot" id="ar-modal-foot"></div>
+    </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/pages/index.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Delivery Agents &middot; AL-ARABI Shipment System</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <header class="topbar" id="topbar"></header>
+    <main class="app-body" id="page-body">
+
+<div class="page-head">
+    <div>
+        <div class="page-title">Manage Delivery Agents</div>
+        <div class="page-date"><span class="js-today"></span></div>
+    </div>
+    <div class="page-actions">
+            <button class="btn btn-primary" id="btn-new">New delivery agent</button>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="filter-bar">
+        <div class="field grow">
+            <label for="f-q">Search</label>
+            <input type="search" id="f-q" placeholder="Name, phone or vehicle number">
+        </div>
+        <button class="btn btn-blue" id="btn-filter">Search</button>
+    </div>
+
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+            <tr>
+                <th>Agent</th>
+                <th>Branches</th>
+                <th class="num">Company %</th>
+                <th class="num">Agent %</th>
+                <th class="num">Orders</th>
+                <th class="num">Collected</th>
+                <th class="num">Commission</th>
+                <th class="num">Owes the company</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody id="agents-body"></tbody>
+        </table>
+    </div>
+    <div class="pagination" id="paging"></div>
+</div>
+    </main>
+</div>
+
+<div class="modal-backdrop" id="ar-modal">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title" id="ar-modal-title">Details</div>
+            <button type="button" class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body" id="ar-modal-body"></div>
+        <div class="modal-foot" id="ar-modal-foot"></div>
+    </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/pages/deliveries.js"></script>
+</body>
+</html>

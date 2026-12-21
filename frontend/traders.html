@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Traders &middot; AL-ARABI Shipment System</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <header class="topbar" id="topbar"></header>
+    <main class="app-body" id="page-body">
+
+<div class="page-head">
+    <div>
+        <div class="page-title">Manage Traders</div>
+        <div class="page-date"><span class="js-today"></span></div>
+    </div>
+    <div class="page-actions">
+            <button class="btn btn-primary" id="btn-new">New trader</button>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="filter-bar">
+        <div class="field grow">
+            <label for="f-q">Search</label>
+            <input type="search" id="f-q" placeholder="Trader name, store, email or phone">
+        </div>
+        <div class="field">
+            <label for="f-status">Status</label>
+            <select id="f-status">
+                <option value="">All</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+            </select>
+        </div>
+        <button class="btn btn-blue" id="btn-filter">Search</button>
+    </div>
+
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+            <tr>
+                <th>Trader</th>
+                <th>Store</th>
+                <th>Governorate</th>
+                <th class="num">Receive fee</th>
+                <th class="num">Rejection</th>
+                <th class="num">Orders</th>
+                <th>Report</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody id="traders-body"></tbody>
+        </table>
+    </div>
+    <div class="pagination" id="paging"></div>
+</div>
+    </main>
+</div>
+
+<div class="modal-backdrop" id="ar-modal">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title" id="ar-modal-title">Details</div>
+            <button type="button" class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body" id="ar-modal-body"></div>
+        <div class="modal-foot" id="ar-modal-foot"></div>
+    </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/pages/traders.js"></script>
+</body>
+</html>
