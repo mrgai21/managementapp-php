@@ -35,7 +35,7 @@
     <div class="filter-bar">
         <div class="field grow">
             <label for="f-q">Search</label>
-            <input type="search" id="f-q" placeholder="Order number, customer, phone or trader">
+            <input type="search" id="f-q" placeholder="Order, customer, phone">
         </div>
             <div class="field admin-only">
                 <label for="f-trader">Trader</label>
@@ -57,8 +57,10 @@
             <label for="f-to">To</label>
             <input type="date" id="f-to">
         </div>
-        <button class="btn btn-blue" id="btn-filter">Search</button>
-        <button class="btn btn-ghost" id="btn-reset">Reset</button>
+        <div class="filter-actions">
+            <button class="btn btn-blue" id="btn-filter">Search</button>
+            <button class="btn btn-ghost" id="btn-reset">Reset</button>
+        </div>
     </div>
 
     <div class="table-wrap">
