@@ -12,13 +12,14 @@
         const data = await AR.get('api/agents.php', Object.assign({ action: 'list' }, state));
         AR.renderTable(body, data.agents, [
             { label: 'Agent', render: (r) => '<strong>' + AR.esc(r.name) + '</strong><div class="small muted">' + AR.esc(r.email) + '</div>' },
-            { label: 'Branches', render: (r) => r.branches.length ? AR.esc(r.branches.join(', ')) : '<span class="muted">-</span>' },
-            { label: 'Company %', num: true, render: (r) => Number(r.company_pct).toFixed(0) + '%' },
-            { label: 'Agent %', num: true, render: (r) => Number(r.delivery_pct).toFixed(0) + '%' },
+            { label: 'Branches', num: true, render: (r) => (r.branches.length
+                ? '<span title="' + AR.esc(r.branches.join(', ')) + '">' + r.branches.length + '</span>'
+                : '<span class="muted">-</span>') },
+            { label: 'Split co. / agent', num: true, render: (r) => Number(r.company_pct).toFixed(0) + ' / ' + Number(r.delivery_pct).toFixed(0) },
             { label: 'Orders', num: true, render: (r) => r.orders_count },
             { label: 'Collected', num: true, render: (r) => AR.money(r.collected) },
             { label: 'Commission', num: true, render: (r) => AR.money(r.commission) },
-            { label: 'Owes the company', num: true, render: (r) => '<strong>' + AR.money(r.due) + '</strong>' },
+            { label: 'Owes', num: true, render: (r) => '<strong>' + AR.money(r.due) + '</strong>' },
             { label: 'Status', render: (r) => AR.badge(r.status) },
             { label: '', render: (r) => (CAN_EDIT
                 ? '<button class="btn btn-ghost btn-sm" data-edit="' + r.id + '">Edit</button> ' +

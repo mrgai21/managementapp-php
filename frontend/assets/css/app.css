@@ -501,13 +501,13 @@ table.data thead th {
     color: var(--text-strong);
     font-weight: 600;
     text-align: right;
-    padding: 12px 14px;
+    padding: 10px 10px;
     white-space: nowrap;
     border-bottom: 1px solid var(--border);
 }
 
 table.data tbody td {
-    padding: 12px 14px;
+    padding: 10px 10px;
     border-bottom: 1px solid #eef2f7;
     color: var(--text);
     vertical-align: middle;
@@ -531,6 +531,18 @@ table.data th.num {
     text-align: center;
     padding: 28px 10px;
     color: #8a94a6;
+}
+
+/* tighter rows on a small laptop so wide tables still fit */
+@media (max-width: 1250px) {
+    table.data {
+        font-size: 13px;
+    }
+
+    table.data thead th,
+    table.data tbody td {
+        padding: 9px 8px;
+    }
 }
 
 /* ---------------------------------------------------------- badges */

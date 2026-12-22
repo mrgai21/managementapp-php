@@ -135,6 +135,13 @@ const AR = (() => {
 
     /* ------------------------------------------------ tables */
     function renderTable(tbody, rows, columns, emptyText = 'No records yet.') {
+        // the header comes from the same column list as the rows, so a table can
+        // never end up with more headers than cells
+        const table = tbody.closest('table');
+        const headRow = table ? table.querySelector('thead tr') : null;
+        if (headRow) {
+            headRow.innerHTML = columns.map((c) => '<th' + (c.num ? ' class="num"' : '') + '>' + esc(c.label || '') + '</th>').join('');
+        }
         if (!rows || !rows.length) {
             tbody.innerHTML = '<tr><td class="empty-row" colspan="' + columns.length + '">' + esc(emptyText) + '</td></tr>';
             return;

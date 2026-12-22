@@ -42,7 +42,7 @@
             { label: 'Order', render: (r) => '<strong class="nowrap">' + AR.esc(r.order_no) + '</strong><div class="small muted nowrap">' + AR.date(r.created_at) + '</div>' },
             { label: 'Trader', render: (r) => AR.esc(r.store_name) },
             { label: 'Customer', render: (r) => AR.esc(r.customer_name) + '<div class="small muted">' + AR.esc(r.city_name) + '</div>' },
-            { label: 'Order cost', num: true, render: (r) => AR.money(r.order_cost) },
+            { label: 'Cost', num: true, render: (r) => AR.money(r.order_cost) },
             { label: 'Status', render: (r) => AR.badge(r.status) }
         ], 'No orders yet.');
 

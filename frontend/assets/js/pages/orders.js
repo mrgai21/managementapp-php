@@ -26,8 +26,9 @@
         AR.renderTable(body, data.orders, [
             { label: 'Order', render: (r) => '<strong class="nowrap">' + AR.esc(r.order_no) + '</strong>' },
             { label: 'Trader', render: (r) => AR.esc(r.store_name) },
-            { label: 'Customer', render: (r) => AR.esc(r.customer_name) + '<div class="small muted">' + AR.esc(r.phone1) + '</div>' },
-            { label: 'City', render: (r) => AR.esc(r.city_name) },
+            { label: 'Customer', render: (r) => AR.esc(r.customer_name) +
+                '<div class="small muted">' + AR.esc(r.phone1) + '</div>' +
+                '<div class="small muted">' + AR.esc(r.city_name) + '</div>' },
             { label: 'Order cost', num: true, render: (r) => AR.money(r.order_cost) },
             { label: 'Shipping', num: true, render: (r) => AR.money(r.shipping_fee) },
             { label: 'Agent', render: (r) => r.agent_name ? AR.esc(r.agent_name) : '<span class="muted">-</span>' },
