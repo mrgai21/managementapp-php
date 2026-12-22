@@ -126,6 +126,8 @@ foreach ($rows as $row) {
 json_out([
     'ok'      => true,
     'range'   => ['from' => $from, 'to' => $to],
+    // the VAT rate lives in settings; the front end prints it, it does not own it
+    'vat_pct' => (float) setting('vat_pct', '14'),
     'totals'  => $totals,
     'agents'  => $agents,
     'traders' => $traders,

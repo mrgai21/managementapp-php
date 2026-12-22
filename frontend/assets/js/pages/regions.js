@@ -3,7 +3,7 @@
     if (!(await AR.shell('regions', 'Regions'))) return;
 
 (function () {
-    const CAN_ADD = $canAddJs, CAN_EDIT = $canEditJs;
+    const CAN_ADD = AR.can('regions', 'add'), CAN_EDIT = AR.can('regions', 'edit');
     const state = { page: 1, q: '', city_id: '' };
     let lookups = { cities: [] };
     const body = document.getElementById('regions-body');

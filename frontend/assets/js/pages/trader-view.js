@@ -3,7 +3,7 @@
     if (!(await AR.shell('trader_view', 'Trader View'))) return;
 
 (function () {
-    const CAN_ADD = $canAddJs, IS_ADMIN = $isAdminJs;
+    const CAN_ADD = AR.can('trader_view', 'add'), IS_ADMIN = AR.user().role === 'admin';
     const state = { page: 1, trader_id: '' };
     let lookups = { cities: [], regions: [], governorates: [], traders: [] };
     const body = document.getElementById('orders-body');

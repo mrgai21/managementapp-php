@@ -3,7 +3,7 @@
     if (!(await AR.shell('traders', 'Traders'))) return;
 
 (function () {
-    const CAN_ADD = $canAddJs, CAN_EDIT = $canEditJs;
+    const CAN_ADD = AR.can('traders', 'add'), CAN_EDIT = AR.can('traders', 'edit');
     const state = { page: 1, q: '', status: '' };
     let lookups = { governorates: [], cities: [] };
     const body = document.getElementById('traders-body');

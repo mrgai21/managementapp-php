@@ -3,7 +3,7 @@
     if (!(await AR.shell('cities', 'Cities'))) return;
 
 (function () {
-    const CAN_ADD = $canAddJs, CAN_EDIT = $canEditJs;
+    const CAN_ADD = AR.can('cities', 'add'), CAN_EDIT = AR.can('cities', 'edit');
     const state = { page: 1, q: '', governorate_id: '' };
     let lookups = { governorates: [] };
     const body = document.getElementById('cities-body');

@@ -5,8 +5,8 @@
 (function () {
     const CAN_ADD = AR.can('orders', 'add');
     const CAN_EDIT = AR.can('orders', 'edit');
-    const IS_ADMIN = AR.user.role === 'admin';
-    const IS_TRADER = AR.user.role === 'trader';
+    const IS_ADMIN = AR.user().role === 'admin';
+    const IS_TRADER = AR.user().role === 'trader';
 
     const state = { page: 1, status: '', q: '', trader_id: '', agent_id: '', city_id: '', date_from: '', date_to: '' };
     let lookups = { traders: [], cities: [], regions: [], agents: [], governorates: [], branches: [], prices: [] };

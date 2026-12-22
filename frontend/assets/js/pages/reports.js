@@ -3,7 +3,7 @@
     if (!(await AR.shell('reports', 'Financial Reports'))) return;
 
 (function () {
-    const IS_ADMIN = AR.user.role === 'admin';
+    const IS_ADMIN = AR.user().role === 'admin';
     let lookups = { traders: [], agents: [], branches: [] };
 
     async function run() {
@@ -48,7 +48,7 @@
 
         document.getElementById('report-note').textContent =
             'Period ' + data.range.from + ' to ' + data.range.to +
-            '. Shipping revenue before VAT; VAT at ' + '14' + '% on the shipping fees is shown separately on the invoice. ' +
+            '. Shipping revenue before VAT; VAT at ' + Number(data.vat_pct || 0).toFixed(0) + '% on the shipping fees is shown separately on the invoice. ' +
             'Net profit = shipping + COD fee + handling fee + rejection fee - agent commission.';
     }
 

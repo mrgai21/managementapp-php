@@ -3,7 +3,7 @@
     if (!(await AR.shell('employees', 'Employees'))) return;
 
 (function () {
-    const CAN_ADD = $canAddJs, CAN_EDIT = $canEditJs;
+    const CAN_ADD = AR.can('employees', 'add'), CAN_EDIT = AR.can('employees', 'edit');
     const state = { page: 1, q: '' };
     let lookups = { branches: [] };
     const body = document.getElementById('employees-body');
