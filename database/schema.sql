@@ -1,5 +1,5 @@
 -- ============================================================
---  AL-ARABI - النسخة الصغيرة: قاعدة البيانات
+--  Shipping Company - النسخة الصغيرة: قاعدة البيانات
 --  أربع جداول بس: users, traders, cities, orders
 --
 --  طريقة الاستيراد في XAMPP:
@@ -98,9 +98,9 @@ CREATE TABLE orders (
 -- ============================================================
 
 INSERT INTO users (id, name, email, password_hash, role) VALUES
-(1, 'Mohamed Ramadan', 'admin@alarabi.test',
+(1, 'Mohamed Ramadan', 'admin@shipping.test',
  '$2y$10$zMDq5VYnYmx9PliMzgcfBeNwA2hBvL1hHgFsURSMQ6dnJ4qKu2xv6', 'admin'),
-(2, 'Nour El-Sayed', 'trader@alarabi.test',
+(2, 'Nour El-Sayed', 'trader@shipping.test',
  '$2y$10$5WmormovgR4.xseSvED/UuxFAqpKpUOeZuzY6FjqdQZens.EHxL5m', 'trader');
 
 INSERT INTO traders (id, name, phone) VALUES
