@@ -66,6 +66,14 @@ const STATUS = {
     cancelled: { label: 'ملغي',    css: 'badge-danger' },
 };
 
+const STATUS_CHART_COLORS = {
+    new: 'var(--status-new)',
+    pending: 'var(--status-pending)',
+    shipping: 'var(--status-shipping)',
+    delivered: 'var(--status-delivered)',
+    cancelled: 'var(--status-cancelled)',
+};
+
 function badge(status) {
     const s = STATUS[status] || { label: status, css: 'badge-info' };
     return '<span class="badge ' + s.css + '">' + esc(s.label) + '</span>';
@@ -220,6 +228,75 @@ function renderChart(rows) {
     }).join('');
 }
 
+function renderStatusPie(rows) {
+    const countsByStatus = new Map();
+    (Array.isArray(rows) ? rows : []).forEach((row) => {
+        const key = String(row.status || '');
+        if (!key) return;
+        const count = Math.max(0, Number.parseInt(row.orders, 10) || 0);
+        countsByStatus.set(key, count);
+    });
+
+    const statuses = Object.keys(STATUS);
+    countsByStatus.forEach((_, key) => {
+        if (!statuses.includes(key)) statuses.push(key);
+    });
+
+    const entries = statuses.map((key) => ({
+        key,
+        label: (STATUS[key] || { label: key }).label,
+        color: STATUS_CHART_COLORS[key] || 'var(--status-new)',
+        count: countsByStatus.get(key) || 0,
+    }));
+    const total = entries.reduce((sum, entry) => sum + entry.count, 0);
+    const pie = $('status-pie');
+    const legend = $('status-legend');
+
+    if (total === 0) {
+        pie.style.background = 'conic-gradient(var(--surface-muted) 0deg 360deg)';
+        pie.setAttribute('aria-label', 'لا توجد طلبات');
+        legend.innerHTML = entries.map((entry) => `
+            <li class="status-legend-item">
+                <span class="status-legend-dot" style="--status-color:${entry.color}"></span>
+                <span class="status-legend-label">${esc(entry.label)}</span>
+                <span class="status-legend-value" dir="ltr">0 · 0.0%</span>
+            </li>
+        `).join('');
+        return;
+    }
+
+    // Round to tenths with the largest-remainder method so the displayed values total 100.0%.
+    const tenths = entries.map((entry) => Math.floor((entry.count / total) * 1000));
+    const fractions = entries.map((entry, index) => ({
+        index,
+        fraction: (entry.count / total) * 1000 - tenths[index],
+    }));
+    let remaining = 1000 - tenths.reduce((sum, value) => sum + value, 0);
+    fractions.sort((a, b) => b.fraction - a.fraction);
+    for (let i = 0; i < remaining; i += 1) tenths[fractions[i].index] += 1;
+
+    let boundary = 0;
+    const slices = entries.filter((entry) => entry.count > 0).map((entry) => {
+        const start = (boundary / total) * 100;
+        boundary += entry.count;
+        const end = (boundary / total) * 100;
+        return `${entry.color} ${start.toFixed(4)}% ${end.toFixed(4)}%`;
+    });
+    pie.style.background = `conic-gradient(from -90deg, ${slices.join(', ')})`;
+    pie.setAttribute('aria-label', entries
+        .filter((entry) => entry.count > 0)
+        .map((entry) => `${entry.label}: ${entry.count}`)
+        .join(', '));
+
+    legend.innerHTML = entries.map((entry, index) => `
+        <li class="status-legend-item">
+            <span class="status-legend-dot" style="--status-color:${entry.color}"></span>
+            <span class="status-legend-label">${esc(entry.label)}</span>
+            <span class="status-legend-value" dir="ltr">${entry.count.toLocaleString('en-US')} · ${(tenths[index] / 10).toFixed(1)}%</span>
+        </li>
+    `).join('');
+}
+
 async function loadDashboard() {
     try {
         const data = await api('dashboard');   // طلب واحد لكل الأرقام
@@ -244,6 +321,9 @@ async function loadDashboard() {
                 </tr>
             `).join('');
 
+        // Draw the order-share pie beside the existing status table data.
+        renderStatusPie(d.by_status);
+
         // التجار و المدن
         $('trader-body').innerHTML = moneyRows(d.by_trader, 'trader_name');
         $('city-body').innerHTML = moneyRows(d.by_city, 'city_name');
@@ -253,6 +333,9 @@ async function loadDashboard() {
     } catch (err) {
         // لو السيرفر وقع أو الداتابيز مش متوصلة
         $('month-chart').innerHTML = '<div class="empty-row">' + esc(err.message) + '</div>';
+        $('status-legend').innerHTML = '<li class="status-chart-empty">تعذر تحميل بيانات الحالات</li>';
+        $('status-pie').style.background = 'conic-gradient(var(--surface-muted) 0deg 360deg)';
+        $('status-pie').setAttribute('aria-label', 'تعذر تحميل بيانات الحالات');
     }
 }
 
