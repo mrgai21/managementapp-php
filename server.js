@@ -210,10 +210,17 @@ async function doListOrders(req, res) {
 
     // JOIN بمعنى: هات مع كل طلب اسم التاجر و اسم المدينة
     // من الجداول التانية بدل ما نروح نجيبهم في طلب تاني
-    const sql = `SELECT o.id, o.order_no, o.customer_name, o.phone,
-                        o.order_cost, o.status, o.created_at,
-                        t.name AS trader_name,
-                        c.name AS city_name
+    //
+    // اسم التاجر بييجي من جدول traders عن طريق trader_id، مش متخزن
+    // في الطلب نفسه (مفيش اسم عميل خلاص).
+    // و shipping_cost و total_cost مش بنحسبهم هنا خالص: الداتابيز
+    // بتحسبهم في أعمدة محسوبة، فبنقراهم زي أي عمود عادي.
+    const sql = `SELECT o.id, o.order_no, o.trader_id,
+                        o.goods_cost, o.shipping_cost, o.total_cost,
+                        o.status, o.created_at,
+                        t.name  AS trader_name,
+                        t.phone AS trader_phone,
+                        c.name  AS city_name
                  FROM orders o
                  JOIN traders t ON t.id = o.trader_id
                  JOIN cities  c ON c.id = o.city_id
@@ -244,21 +251,25 @@ async function doCreateOrder(req, res) {
     if (!requireLogin(req, res)) return;
 
     // 1) بناخد القيم و ننضفها
-    const customer = field(req, 'customer_name');
-    const phone = field(req, 'phone');
+    //    لاحظ: مفيش اسم عميل و لا تليفون عميل. التاجر هو الطرف
+    //    التاني في الطلب (شركة الشحن هي الحلقة اللي بينهم)، و
+    //    تليفونه موجود في جدول traders.
+    //    و بناخد تكلفة البضاعة بس: الشحن و الإجمالي الداتابيز
+    //    هي اللي بتحسبهم.
     const traderId = Number(field(req, 'trader_id'));
     const cityId = Number(field(req, 'city_id'));
-    const cost = Number(field(req, 'order_cost'));
+    const goodsRaw = field(req, 'goods_cost');
 
     // 2) التحقق: البيانات الناقصة بترجع برسالة مفهومة
-    if (customer === '' || phone === '') {
-        return jsonFail(res, 'اسم العميل و التليفون مطلوبين');
-    }
     if (!(traderId > 0) || !(cityId > 0)) {
         return jsonFail(res, 'اختار التاجر و المدينة');
     }
-    if (cost < 0) {
-        return jsonFail(res, 'تكلفة الطلب مينفعش تكون بالسالب');
+    if (goodsRaw === '' || !Number.isFinite(Number(goodsRaw))) {
+        return jsonFail(res, 'اكتب تكلفة البضاعة بالأرقام');
+    }
+    const goodsCost = Number(goodsRaw);
+    if (goodsCost < 0) {
+        return jsonFail(res, 'تكلفة البضاعة مينفعش تكون بالسالب');
     }
 
     // 3) بنتأكد إن التاجر و المدينة موجودين فعلا في الداتابيز
@@ -286,14 +297,30 @@ async function doCreateOrder(req, res) {
     const orderNo = 'ORD-' + new Date().getFullYear() + '-' + String(next).padStart(4, '0');
 
     // 5) الإدخال (INSERT) - برضه بـ ? عشان الأمان
+    //    بنبعت 5 أعمدة بس. shipping_cost و total_cost أعمدة محسوبة،
+    //    و لو حاولت تكتب فيهم MySQL بيرفض، و ده مقصود: الداتابيز
+    //    هي الوحيدة اللي بتحسبهم.
     const [result] = await pool.execute(
-        `INSERT INTO orders (order_no, trader_id, city_id, customer_name, phone, order_cost, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [orderNo, traderId, cityId, customer, phone, cost, 'new']
+        `INSERT INTO orders (order_no, trader_id, city_id, goods_cost, status)
+         VALUES (?, ?, ?, ?, ?)`,
+        [orderNo, traderId, cityId, goodsCost, 'new']
     );
 
     // 6) بنرجع الطلب اللي اتضاف (عشان الجافاسكريبت يعرضه)
-    const [rows] = await pool.execute('SELECT * FROM orders WHERE id = ?', [result.insertId]);
+    //    و بنقرا الشحن و الإجمالي من الداتابيز زي ما هي محسوبين.
+    const [rows] = await pool.execute(
+        `SELECT o.id, o.order_no, o.trader_id,
+                o.goods_cost, o.shipping_cost, o.total_cost,
+                o.status, o.created_at,
+                t.name  AS trader_name,
+                t.phone AS trader_phone,
+                c.name  AS city_name
+         FROM orders o
+         JOIN traders t ON t.id = o.trader_id
+         JOIN cities  c ON c.id = o.city_id
+         WHERE o.id = ?`,
+        [result.insertId]
+    );
 
     jsonOut(res, { ok: true, order: rows[0] });
 }

@@ -27,12 +27,12 @@ shipping-mini-js/
 
 | الملف | بيعمل إيه | عدد السطور |
 |---|---|---|
-| `server.js` | كل العمليات في السيرفر + تقديم الصفحة | 346 |
+| `server.js` | كل العمليات في السيرفر + تقديم الصفحة | 373 |
 | `package.json` | المكتبات الأربعة | 16 |
-| `frontend/index.html` | الهيكل: الفورم، الجدول، المودال | 206 |
+| `frontend/index.html` | الهيكل: الفورم، الجدول، المودال | 205 |
 | `frontend/style.css` | الشكل و الألوان | 525 |
-| `frontend/app.js` | المنطق في المتصفح | 243 |
-| `database/schema.sql` | الجداول و بيانات التجربة | 104 |
+| `frontend/app.js` | المنطق في المتصفح | 245 |
+| `database/schema.sql` | الجداول و بيانات التجربة | 125 |
 
 المكتبات الأربعة، و كل واحدة ليها بديل في نسخة الـ PHP:
 
@@ -177,22 +177,45 @@ case 'create_order': return await doCreateOrder(req, res);
 ```
 
 **5. الدالة بتتحقق قبل ما تكتب**
-`doCreateOrder()` بتقرا القيم بـ `field()`، و تتأكد إن الاسم و التليفون مش فاضيين،
-و إن التاجر و المدينة موجودين فعلا في الداتابيز (استعلام `COUNT(*)`)، عشان مفيش طلب يتسجل
-على تاجر مش موجود.
+`doCreateOrder()` بتقرا القيم بـ `field()`، و تتأكد إن التاجر و المدينة متختارين، و إن تكلفة
+البضاعة رقم مش بالسالب، و إن التاجر و المدينة موجودين فعلا في الداتابيز (استعلام `COUNT(*)`)،
+عشان مفيش طلب يتسجل على تاجر مش موجود.
+
+و مفيش اسم عميل خالص: شركة الشحن هي الحلقة اللي بين الشركة المنتجة و التاجر، فالتاجر هو الطرف
+التاني في الطلب. اسمه و تليفونه بييجوا من جدول `traders` عن طريق `trader_id`، مش متخزنين في الطلب.
 
 **6. الـ INSERT**
 ```js
 const [result] = await pool.execute(
-    `INSERT INTO orders (order_no, trader_id, city_id, customer_name, phone, order_cost, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [orderNo, traderId, cityId, customer, phone, cost, 'new']
+    `INSERT INTO orders (order_no, trader_id, city_id, goods_cost, status)
+     VALUES (?, ?, ?, ?, ?)`,
+    [orderNo, traderId, cityId, goodsCost, 'new']
 );
 ```
 
-لاحظ حاجتين:
+لاحظ تلات حاجات:
 - بنستخدم `?` مش بنحط القيم في نص الاستعلام. ده اللي بيمنع **SQL injection**.
 - رقم الطلب بيتولد قبل الإدخال: `ORD-2026-0007` (السنة + رقم متسلسل).
+- بنبعت 5 أعمدة بس. تكلفة الشحن و الإجمالي **أعمدة محسوبة** في الداتابيز، فلو حاولت تكتب
+  فيهم MySQL بيرفض. الحساب كله في مكان واحد: `database/schema.sql`.
+
+**أعمدة الداتابيز المحسوبة (أهم فكرة في التعديل ده)**
+
+في جدول `orders` العمودين دول مش بنكتبهم، الداتابيز بتحسبهم لوحدها:
+
+```sql
+goods_cost    DECIMAL(12,2) NOT NULL DEFAULT 0.00,   -- ده اللي بنكتبه
+shipping_cost DECIMAL(12,2)
+              GENERATED ALWAYS AS (ROUND(goods_cost * 0.10, 2)) STORED,   -- 10% من البضاعة
+total_cost    DECIMAL(12,2)
+              GENERATED ALWAYS AS (goods_cost + shipping_cost) STORED     -- البضاعة + الشحن
+```
+
+- `GENERATED ALWAYS AS (...)` معناها: القيمة دي بتتحسب من الأعمدة التانية، مش بتتكتب.
+- `STORED` معناها: بتتحسب مرة واحدة وقت الإدخال و بتتحفظ في الجدول، فبتيجي جاهزة في أي `SELECT`.
+- الفلوس كلها `DECIMAL` مش `FLOAT`، عشان الحساب يطلع بالمليم بالظبط.
+- عشان الحساب في الداتابيز، السيرفر و الصفحة مش بيعملوا أي حساب. لو حصل تغيير في النسبة
+  بعدين، بيتغير في `schema.sql` بس.
 
 **7. السيرفر بيرد، و الجدول بيتحدث**
 الدالة بترجع `{ ok: true, order: {...} }`. في المتصفح، `saveOrder()` بعد ما الطلب ينجح:
@@ -205,8 +228,12 @@ loadOrders();     // ينادي list_orders تاني و يعيد رسم الجد
 `loadOrders()` بتعمل `GET /api?action=list_orders`، و الـ SQL بتاعها:
 
 ```sql
-SELECT o.id, o.order_no, o.customer_name, o.phone, o.order_cost, o.status, o.created_at,
-       t.name AS trader_name, c.name AS city_name
+SELECT o.id, o.order_no, o.trader_id,
+       o.goods_cost, o.shipping_cost, o.total_cost,
+       o.status, o.created_at,
+       t.name  AS trader_name,
+       t.phone AS trader_phone,
+       c.name  AS city_name
 FROM orders o
 JOIN traders t ON t.id = o.trader_id
 JOIN cities  c ON c.id = o.city_id
