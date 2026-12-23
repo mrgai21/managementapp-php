@@ -205,9 +205,101 @@ function doMe(req, res) {
     jsonOut(res, { ok: true, user });
 }
 
-/** action=list_orders : كل الطلبات مع اسم التاجر و اسم المدينة. */
+/* ------------------------------------------------------------
+   أدوات الفلاتر (شاشة الطلبات)
+   ------------------------------------------------------------ */
+
+// قيم الحالة الخمسة بتتقري من الداتابيز نفسها (نوع العمود ENUM)
+// مش مكتوبة هنا، عشان لو الحالات اتغيرت في schema.sql تفضل متطابقة.
+let statusValuesCache = null;
+async function getStatusValues() {
+    if (statusValuesCache) return statusValuesCache;
+
+    const [rows] = await pool.execute(
+        `SELECT COLUMN_TYPE AS column_type
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = ?
+           AND TABLE_NAME   = 'orders'
+           AND COLUMN_NAME  = 'status'`,
+        [DB.database]
+    );
+
+    const type = rows[0] ? String(rows[0].column_type) : '';
+    const match = type.match(/^enum\((.*)\)$/i);
+    statusValuesCache = match
+        ? match[1].split(',').map((value) => value.trim().replace(/^'|'$/g, ''))
+        : [];
+    return statusValuesCache;
+}
+
+// بنهرّب رموز LIKE (% و _ و \) عشان البحث عن رقم الطلب يبقى نص عادي
+function likeEscape(value) {
+    return String(value).replace(/[\\%_]/g, (ch) => '\\' + ch);
+}
+
+/** بيقرا الفلاتر من الـ query string و ينضفها (مفيش أي SQL هنا). */
+function readOrderFilters(req) {
+    const query = req.query || {};
+    const pick = (name) => String(query[name] ?? '').trim();
+
+    const filters = { trader_id: 0, city_id: 0, status: '', date_from: '', date_to: '', q: '' };
+
+    const traderId = Number(pick('trader_id'));
+    if (Number.isInteger(traderId) && traderId > 0) filters.trader_id = traderId;
+
+    const cityId = Number(pick('city_id'));
+    if (Number.isInteger(cityId) && cityId > 0) filters.city_id = cityId;
+
+    // التاريخ لازم يكون بالشكل YYYY-MM-DD، غير كده بنتجاهله
+    const dateRe = /^\d{4}-\d{2}-\d{2}$/;
+    const from = pick('date_from');
+    const to = pick('date_to');
+    if (dateRe.test(from)) filters.date_from = from;
+    if (dateRe.test(to)) filters.date_to = to;
+
+    filters.status = pick('status');
+    filters.q = pick('q');
+
+    return filters;
+}
+
+/** action=list_orders : الطلبات مع اسم التاجر و المدينة، مع الفلاتر. */
 async function doListOrders(req, res) {
     if (!requireLogin(req, res)) return;
+
+    const filters = readOrderFilters(req);
+
+    // الحالة لازم تكون واحدة من قيم الـ ENUM اللي في الداتابيز
+    if (filters.status !== '') {
+        const statuses = await getStatusValues();
+        if (!statuses.includes(filters.status)) {
+            return jsonFail(res, 'حالة غير معروفة: ' + filters.status);
+        }
+    }
+
+    // بنبني الـ WHERE من شروط ثابتة، و القيم كلها بتتبعت
+    // كـ parameters (?) ، مفيش أي قيمة بتتحط في نص الـ SQL.
+    const where = [];
+    const params = [];
+
+    if (filters.trader_id) { where.push('o.trader_id = ?'); params.push(filters.trader_id); }
+    if (filters.city_id)   { where.push('o.city_id = ?');   params.push(filters.city_id); }
+    if (filters.status)    { where.push('o.status = ?');    params.push(filters.status); }
+
+    // "من تاريخ" بيبدأ من أول اليوم، و "إلى تاريخ" بيشمل اليوم كله
+    if (filters.date_from) {
+        where.push('o.created_at >= ?');
+        params.push(filters.date_from + ' 00:00:00');
+    }
+    if (filters.date_to) {
+        where.push('o.created_at < DATE_ADD(?, INTERVAL 1 DAY)');
+        params.push(filters.date_to + ' 00:00:00');
+    }
+
+    if (filters.q) {
+        where.push('o.order_no LIKE ?');
+        params.push('%' + likeEscape(filters.q) + '%');
+    }
 
     // JOIN بمعنى: هات مع كل طلب اسم التاجر و اسم المدينة
     // من الجداول التانية بدل ما نروح نجيبهم في طلب تاني
@@ -225,10 +317,32 @@ async function doListOrders(req, res) {
                  FROM orders o
                  JOIN traders t ON t.id = o.trader_id
                  JOIN cities  c ON c.id = o.city_id
+                 ${where.length ? 'WHERE ' + where.join('\n                   AND ') : ''}
                  ORDER BY o.id DESC`;
 
-    const [orders] = await pool.query(sql);
-    jsonOut(res, { ok: true, orders });
+    const [orders] = await pool.execute(sql, params);
+
+    // إجمالي كل الطلبات (من غير فلاتر) عشان سطر العدد
+    const [totalRows] = await pool.query('SELECT COUNT(*) AS total FROM orders');
+
+    jsonOut(res, {
+        ok: true,
+        orders,
+        count: orders.length,
+        total: Number(totalRows[0].total),
+        filters,
+    });
+}
+
+/** action=filter_options : خيارات الفلاتر كلها من الداتابيز في طلب واحد. */
+async function doFilterOptions(req, res) {
+    if (!requireLogin(req, res)) return;
+
+    const [traders] = await pool.query('SELECT id, name FROM traders ORDER BY name');
+    const [cities] = await pool.query('SELECT id, name FROM cities ORDER BY name');
+    const statuses = await getStatusValues();
+
+    jsonOut(res, { ok: true, traders, cities, statuses });
 }
 
 /** action=list_traders : أسماء التجار للاختيار في المودال. */
@@ -426,6 +540,7 @@ app.all('/api', async (req, res) => {
             case 'logout':       return await doLogout(req, res);
             case 'me':           return doMe(req, res);
             case 'list_orders':  return await doListOrders(req, res);
+            case 'filter_options': return await doFilterOptions(req, res);
             case 'list_traders': return await doListTraders(req, res);
             case 'list_cities':  return await doListCities(req, res);
             case 'create_order': return await doCreateOrder(req, res);
