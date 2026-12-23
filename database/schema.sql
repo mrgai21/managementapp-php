@@ -1,0 +1,104 @@
+-- ============================================================
+--  AL-ARABI - النسخة الصغيرة: قاعدة البيانات
+--  أربع جداول بس: users, traders, cities, orders
+--
+--  طريقة الاستيراد في XAMPP:
+--    1) افتح http://localhost/phpmyadmin
+--    2) New -> اسم القاعدة: alarabi_small
+--    3) Import -> اختار الملف ده -> Go
+--  الملف ده بيعمل الجداول و بيحط بيانات تجربة في نفس الوقت.
+-- ============================================================
+
+SET NAMES utf8mb4;
+
+-- بنمسح الجداول الأول لو كانت موجودة (ترتيب المسح مهم
+-- لأن orders بيعتمد على traders و cities)
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS cities;
+DROP TABLE IF EXISTS traders;
+DROP TABLE IF EXISTS users;
+
+-- ------------------------------------------------------------
+-- 1) users : كل اللي بيسجلوا دخول (مدير أو تاجر)
+-- ------------------------------------------------------------
+CREATE TABLE users (
+  id            INT UNSIGNED NOT NULL AUTO_INCREMENT,   -- رقم يزيد لوحده
+  name          VARCHAR(120) NOT NULL,                  -- الاسم
+  email         VARCHAR(160) NOT NULL,                  -- الإيميل (للدخول)
+  password_hash VARCHAR(255) NOT NULL,                  -- الباسورد مشفر
+  role          ENUM('admin','trader') NOT NULL DEFAULT 'admin',
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_users_email (email)                     -- مفيش إيميل مكرر
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 2) traders : التجار اللي بيبعتوا الطلبات
+-- ------------------------------------------------------------
+CREATE TABLE traders (
+  id    INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name  VARCHAR(120) NOT NULL,                          -- اسم المحل
+  phone VARCHAR(30)  DEFAULT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 3) cities : المدن و سعر الشحن لكل مدينة
+-- ------------------------------------------------------------
+CREATE TABLE cities (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name         VARCHAR(80) NOT NULL,
+  shipping_fee DECIMAL(10,2) NOT NULL DEFAULT 0.00,     -- سعر الشحن
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 4) orders : الطلبات نفسها
+--    trader_id و city_id بيعملوا "علاقة" بالجدولين التانيين
+-- ------------------------------------------------------------
+CREATE TABLE orders (
+  id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  order_no      VARCHAR(24) NOT NULL,                   -- ORD-2026-0001
+  trader_id     INT UNSIGNED NOT NULL,                  -- التاجر صاحب الطلب
+  city_id       INT UNSIGNED NOT NULL,                  -- المدينة
+  customer_name VARCHAR(120) NOT NULL,                  -- اسم العميل
+  phone         VARCHAR(30)  NOT NULL,                  -- تليفون العميل
+  order_cost    DECIMAL(10,2) NOT NULL DEFAULT 0.00,    -- تكلفة الطلب
+  status        ENUM('new','pending','shipping','delivered','cancelled')
+                NOT NULL DEFAULT 'new',
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_orders_no (order_no),
+  KEY idx_orders_trader (trader_id),
+  CONSTRAINT fk_orders_trader FOREIGN KEY (trader_id) REFERENCES traders (id),
+  CONSTRAINT fk_orders_city   FOREIGN KEY (city_id)   REFERENCES cities (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+--  بيانات التجربة
+--  الباسوردات: admin123 و trader123 (مشفرة بـ password_hash)
+-- ============================================================
+
+INSERT INTO users (id, name, email, password_hash, role) VALUES
+(1, 'Mohamed Ramadan', 'admin@alarabi.test',
+ '$2y$10$zMDq5VYnYmx9PliMzgcfBeNwA2hBvL1hHgFsURSMQ6dnJ4qKu2xv6', 'admin'),
+(2, 'Nour El-Sayed', 'trader@alarabi.test',
+ '$2y$10$5WmormovgR4.xseSvED/UuxFAqpKpUOeZuzY6FjqdQZens.EHxL5m', 'trader');
+
+INSERT INTO traders (id, name, phone) VALUES
+(1, 'Fresh Market', '01000000011'),
+(2, 'Amir Stores', '01000000022'),
+(3, 'Nour Pharmacy Supplies', '01000000033');
+
+INSERT INTO cities (id, name, shipping_fee) VALUES
+(1, 'Nasr City', 95.00),
+(2, 'Maadi', 95.00),
+(3, 'Dokki', 90.00),
+(4, 'Smouha', 110.00);
+
+INSERT INTO orders (order_no, trader_id, city_id, customer_name, phone, order_cost, status, created_at) VALUES
+('ORD-2026-0001', 1, 1, 'Salma Ibrahim', '01011112222', 1250.00, 'delivered', '2026-12-18 10:15:00'),
+('ORD-2026-0002', 2, 3, 'Omar Khaled',   '01022223333',  860.00, 'delivered', '2026-12-19 09:40:00'),
+('ORD-2026-0003', 3, 4, 'Dina Samir',    '01033334444', 2340.00, 'shipping',  '2026-12-20 13:10:00'),
+('ORD-2026-0004', 1, 2, 'Youssef Adel',  '01044445555',  640.00, 'cancelled', '2026-12-20 15:20:00'),
+('ORD-2026-0005', 2, 4, 'Mona Fathy',    '01055556666', 1980.00, 'pending',   '2026-12-21 08:55:00'),
+('ORD-2026-0006', 1, 1, 'Sherif Younes', '01066667777',  430.00, 'new',       '2026-12-21 10:00:00');

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     AL-ARABI - النسخة الصغيرة للتعلم
+     الصفحة الوحيدة في المشروع، وفيها 3 حاجات فوق بعض:
+       1) شاشة الدخول   (تظهر الأول)
+       2) جدول الطلبات  (يظهر بعد الدخول)
+       3) مودال طلب جديد (مخفي لحد ما تدوس على الزرار)
+     ============================================================ -->
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AL-ARABI - نسخة صغيرة للتعلم</title>
+
+    <!-- ملف التنسيقات الوحيد (الألوان و الشكل كله هنا) -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     1) شاشة الدخول
+     ============================================================ -->
+<div class="login-page" id="login-view">
+
+    <!-- الفورم ده بيتبعت بالجافاسكريبت لـ api.php?action=login -->
+    <form class="login-card" id="login-form">
+
+        <!-- اللوجو و اسم النظام -->
+        <div class="login-brand">
+            <div class="brand-mark">AR</div>
+            <div>
+                <div class="login-title">AL-ARABI</div>
+                <div class="login-sub">نظام الشحن - نسخة صغيرة للتعلم</div>
+            </div>
+        </div>
+
+        <!-- مكان رسالة الخطأ: فاضي و مخفي في الأول -->
+        <div class="alert alert-error" id="login-error" hidden></div>
+
+        <!-- خانة الإيميل -->
+        <div class="field">
+            <label for="email">الإيميل</label>
+            <input type="email" id="email" name="email" placeholder="admin@alarabi.test" required>
+        </div>
+
+        <!-- خانة الباسورد -->
+        <div class="field">
+            <label for="password">الباسورد</label>
+            <input type="password" id="password" name="password" placeholder="********" required>
+        </div>
+
+        <!-- زرار الدخول -->
+        <button type="submit" class="btn btn-blue btn-block">دخول</button>
+
+        <!-- بيانات حساب التجربة (مكتوبة هنا عشان اللي بيجرب) -->
+        <div class="login-hint">
+            <strong>حساب التجربة</strong><br>
+            <code>admin@alarabi.test</code> / <code>admin123</code>
+        </div>
+    </form>
+</div>
+
+<!-- ============================================================
+     2) الشاشة الرئيسية: نفس شكل النظام الكبير
+     (سايدبار على اليمين + شريط فوق + الجدول في النص)
+     ============================================================ -->
+<div class="app" id="app-view" hidden>
+
+    <!-- ---------- السايدبار ---------- -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">AR</div>
+            <div class="brand-text"><strong>AL-ARABI</strong><span>نظام الشحن</span></div>
+        </div>
+
+        <div class="nav-scroll">
+            <div class="nav-section">القائمة</div>
+            <!-- صفحة واحدة بس، فهي دايمًا الـ active -->
+            <a class="nav-item active" href="#">الطلبات</a>
+        </div>
+
+        <div class="sidebar-footer">
+            <span class="label">الحساب</span>
+            <span class="role-chip" id="me-role-chip">-</span>
+            <button class="btn btn-ghost btn-sm" id="btn-logout" type="button">خروج</button>
+        </div>
+    </aside>
+
+    <!-- ---------- الشريط اللي فوق ---------- -->
+    <header class="topbar">
+        <div class="topbar-title">الطلبات</div>
+        <div class="topbar-right">
+            <div class="profile">
+                <div class="avatar" id="me-avatar">?</div>
+                <div>
+                    <div class="profile-name" id="me-name">-</div>
+                    <div class="profile-role" id="me-email">-</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ---------- محتوى الصفحة ---------- -->
+    <main class="app-body">
+
+        <!-- عنوان الصفحة + زرار طلب جديد -->
+        <div class="page-head">
+            <div>
+                <div class="page-title">إدارة الطلبات</div>
+                <div class="page-date" id="today">-</div>
+            </div>
+            <div class="page-actions">
+                <button class="btn btn-primary" id="btn-new-order" type="button">طلب جديد</button>
+            </div>
+        </div>
+
+        <!-- البانل اللي فيه الجدول -->
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-title">كل الطلبات</div>
+                <span class="muted small" id="orders-count"></span>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data">
+                    <thead>
+                    <tr>
+                        <th>رقم الطلب</th>
+                        <th>التاجر</th>
+                        <th>العميل</th>
+                        <th>المدينة</th>
+                        <th class="num">تكلفة الطلب</th>
+                        <th>الحالة</th>
+                        <th>التاريخ</th>
+                    </tr>
+                    </thead>
+                    <!-- الصفوف بتيجي من app.js بعد ما يسأل الـ API -->
+                    <tbody id="orders-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ============================================================
+     3) مودال "طلب جديد"
+     مخفي في الأول، وبيتفتح لما تدوس على زرار "طلب جديد"
+     ============================================================ -->
+<div class="modal-backdrop" id="order-modal">
+    <div class="modal">
+
+        <!-- رأس المودال -->
+        <div class="modal-head">
+            <div class="modal-title">طلب جديد</div>
+            <button type="button" class="modal-close" id="btn-close-modal">&times;</button>
+        </div>
+
+        <!-- الفورم: بيتبعت لـ api.php?action=create_order -->
+        <form id="order-form">
+            <div class="modal-body">
+
+                <!-- مكان رسالة الخطأ جوه المودال -->
+                <div class="alert alert-error" id="order-error" hidden></div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="customer_name">اسم العميل</label>
+                        <input id="customer_name" name="customer_name" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="phone">التليفون</label>
+                        <input id="phone" name="phone" required>
+                    </div>
+
+                    <!-- الاختيارين دول بيتعبوا من الداتابيز (traders و cities) -->
+                    <div class="field">
+                        <label for="trader_id">التاجر</label>
+                        <select id="trader_id" name="trader_id" required></select>
+                    </div>
+
+                    <div class="field">
+                        <label for="city_id">المدينة</label>
+                        <select id="city_id" name="city_id" required></select>
+                    </div>
+
+                    <div class="field">
+                        <label for="order_cost">تكلفة الطلب (جنيه)</label>
+                        <input id="order_cost" name="order_cost" type="number" min="0" step="0.01" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أزرار المودال -->
+            <div class="modal-foot">
+                <button type="submit" class="btn btn-blue">حفظ الطلب</button>
+                <button type="button" class="btn btn-ghost" id="btn-cancel-modal">إلغاء</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ملف الجافاسكريبت الوحيد -->
+<script src="app.js"></script>
+</body>
+</html>

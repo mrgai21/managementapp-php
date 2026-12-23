@@ -1,0 +1,525 @@
+/* ============================================================
+   AL-ARABI - ملف التنسيقات الوحيد
+   نفس ألوان و شكل النظام الكبير: أزرق للروابط و الأزرار،
+   تركواز للتفاصيل، رمادي فاتح للخلفية، و الصفحة من اليمين للشمال.
+   ============================================================ */
+
+/* ---------- 1) المتغيرات: كل الألوان في مكان واحد ---------- */
+:root {
+    --bg: #f4f7fa;            /* خلفية الصفحة */
+    --surface: #ffffff;       /* خلفية الكروت */
+    --surface-muted: #e8eef5; /* خلفية رأس الجدول */
+    --border: #d7e0ea;        /* لون الحدود */
+    --text: #4b5563;          /* لون النص العادي */
+    --text-strong: #1f2937;   /* لون العناوين */
+    --accent: #1565c0;        /* الأزرق الأساسي */
+    --secondary: #00a6a6;     /* التركواز */
+    --success: #2e9b61;       /* الأخضر */
+    --warning: #e5a11a;       /* الأصفر */
+    --danger: #d64545;        /* الأحمر */
+    --shadow: 0 10px 15px -3px rgba(0, 0, 0, .08), 0 4px 6px -2px rgba(0, 0, 0, .04);
+    --radius: 10px;
+    --radius-lg: 14px;
+    --font: "Segoe UI", Tahoma, Roboto, "Noto Sans Arabic", system-ui, sans-serif;
+}
+
+/* ---------- 2) تصفير بسيط ---------- */
+* { box-sizing: border-box; }
+
+/* أي عنصر عليه hidden يختفي بجد، حتى لو له display في مكان تاني */
+[hidden] { display: none !important; }
+
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--text);
+    background: var(--bg);
+    direction: rtl;              /* الصفحة كلها من اليمين للشمال */
+}
+
+h1, h2, h3, p { margin: 0; color: var(--text-strong); }
+
+a { color: var(--accent); text-decoration: none; }
+
+button { font-family: inherit; font-size: inherit; cursor: pointer; }
+
+/* ---------- 3) شاشة الدخول ---------- */
+.login-page {
+    min-height: 100%;
+    display: grid;
+    place-items: center;         /* يوسّط الكارت في الشاشة */
+    padding: 24px;
+    background: linear-gradient(160deg, #eef4fb, var(--bg) 60%);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 26px 24px;
+}
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.login-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-strong);
+}
+
+.login-sub {
+    font-size: 12px;
+    color: #8a94a6;
+}
+
+.login-hint {
+    margin-top: 16px;
+    padding: 10px 12px;
+    background: var(--surface-muted);
+    border-radius: var(--radius);
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.7;
+}
+
+.login-hint code {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1px 5px;
+    font-size: 12px;
+}
+
+/* ---------- 4) اللوجو الصغير ---------- */
+.brand-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: .5px;
+    flex: none;
+}
+
+/* ---------- 5) هيكل الصفحة بعد الدخول ---------- */
+.app {
+    display: grid;
+    grid-template-columns: 250px 1fr;   /* سايدبار 250px + الباقي */
+    grid-template-rows: auto 1fr;       /* شريط فوق + المحتوى */
+    grid-template-areas:
+        "nav header"
+        "nav body";
+    height: 100vh;
+    overflow: hidden;
+}
+
+.app-body {
+    grid-area: body;
+    overflow-y: auto;
+    padding: 14px;
+}
+
+/* ---------- 6) السايدبار ---------- */
+.sidebar {
+    grid-area: nav;
+    background: var(--surface);
+    border-left: 1px solid var(--border);  /* الخط في الشمال لأننا RTL */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand-text strong {
+    display: block;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: var(--text-strong);
+}
+
+.brand-text span {
+    font-size: 12px;
+    color: var(--text);
+}
+
+.nav-scroll {
+    padding: 10px 8px 20px;
+    flex: 1 1 auto;
+}
+
+.nav-section {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: #8a94a6;
+    margin: 14px 10px 6px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    color: var(--text);
+    font-weight: 500;
+}
+
+.nav-item.active {
+    background: rgba(21, 101, 192, .1);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar-footer .label {
+    font-size: 12px;
+    color: #8a94a6;
+}
+
+.role-chip {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-muted);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-weight: 600;
+    color: var(--text-strong);
+}
+
+/* ---------- 7) الشريط اللي فوق ---------- */
+.topbar {
+    grid-area: header;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+}
+
+.topbar-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-strong);
+}
+
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--secondary);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+}
+
+.profile-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-strong);
+}
+
+.profile-role {
+    font-size: 12px;
+    color: #8a94a6;
+}
+
+/* ---------- 8) عنوان الصفحة ---------- */
+.page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.page-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-strong);
+}
+
+.page-date {
+    font-size: 13px;
+    color: #8a94a6;
+    margin-top: 2px;
+}
+
+.page-actions { display: flex; gap: 8px; }
+
+/* ---------- 9) الأزرار ---------- */
+.btn {
+    border: none;
+    border-radius: var(--radius);
+    padding: 10px 16px;
+    font-weight: 600;
+    font-size: 14px;
+    background: var(--surface);
+    color: var(--text-strong);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.btn-primary { background: var(--warning); color: #3b2a05; }
+.btn-blue { background: var(--accent); color: #fff; }
+
+.btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    box-shadow: none;
+    color: var(--text-strong);
+}
+
+.btn-sm { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+
+.btn-block { width: 100%; }
+
+.btn[disabled] { opacity: .55; cursor: not-allowed; }
+
+/* ---------- 10) البانل (الكارت اللي فيه الجدول) ---------- */
+.panel {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    overflow: hidden;
+}
+
+.panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-strong);
+}
+
+/* ---------- 11) الجدول ---------- */
+.table-wrap { width: 100%; overflow-x: auto; }
+
+table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+table.data thead th {
+    background: var(--surface-muted);
+    color: var(--text-strong);
+    font-weight: 600;
+    text-align: right;
+    padding: 10px;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+}
+
+table.data tbody td {
+    padding: 10px;
+    border-bottom: 1px solid #eef2f7;
+    color: var(--text);
+}
+
+table.data tbody tr:hover { background: #fafcfe; }
+table.data tbody tr:last-child td { border-bottom: none; }
+
+table.data td.num,
+table.data th.num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.empty-row {
+    text-align: center;
+    padding: 28px 10px;
+    color: #8a94a6;
+}
+
+/* ---------- 12) شارات الحالة ---------- */
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-ok { background: rgba(46, 155, 97, .14); color: #1e7a4b; }
+.badge-warn { background: rgba(229, 161, 26, .18); color: #8a5f04; }
+.badge-danger { background: rgba(214, 69, 69, .14); color: #a82f2f; }
+.badge-blue { background: rgba(21, 101, 192, .12); color: var(--accent); }
+.badge-info { background: rgba(0, 166, 166, .14); color: #007878; }
+
+/* ---------- 13) خانات الفورم ---------- */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-strong);
+}
+
+.field input,
+.field select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text-strong);
+    background: #fff;
+}
+
+.field input:focus,
+.field select:focus {
+    outline: 2px solid rgba(21, 101, 192, .2);
+    border-color: var(--accent);
+}
+
+/* صفين جنب بعض في المودال */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px;
+}
+
+/* ---------- 14) المودال ---------- */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .45);
+    display: none;                 /* مخفي */
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+    overflow-y: auto;
+    z-index: 50;
+}
+
+.modal-backdrop.open { display: flex; }   /* مفتوح */
+
+.modal {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 620px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, .25);
+    margin: auto;
+}
+
+.modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-title { font-size: 18px; font-weight: 700; }
+
+.modal-close {
+    border: none;
+    background: transparent;
+    font-size: 22px;
+    line-height: 1;
+    color: #8a94a6;
+}
+
+.modal-body { padding: 16px 18px; }
+
+.modal-foot {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+}
+
+/* ---------- 15) رسايل الخطأ ---------- */
+.alert {
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-size: 13.5px;
+    margin-bottom: 14px;
+}
+
+.alert-error {
+    background: rgba(214, 69, 69, .1);
+    color: #a82f2f;
+    border: 1px solid rgba(214, 69, 69, .25);
+}
+
+/* ---------- 16) تفاصيل صغيرة ---------- */
+.muted { color: #8a94a6; }
+.small { font-size: 13px; }
+
+/* ---------- 17) الموبايل: السايدبار يختفي ---------- */
+@media (max-width: 860px) {
+    .app {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "header"
+            "body";
+    }
+
+    .sidebar { display: none; }
+
+    .form-grid { grid-template-columns: 1fr; }
+}
