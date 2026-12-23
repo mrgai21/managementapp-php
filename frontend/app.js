@@ -19,8 +19,17 @@ const API = '/api';
    options = لو عايزين نبعت بيانات (method + body) */
 async function api(action, options = {}) {
 
+    // بنجهز الرابط: اسم العملية + أي فلاتر (params) كـ query string
+    const url = new URL(API, window.location.origin);
+    url.searchParams.set('action', action);
+    Object.entries(options.params || {}).forEach(([name, value]) => {
+        if (value !== '' && value !== null && value !== undefined) {
+            url.searchParams.set(name, value);
+        }
+    });
+
     // بنجهز الطلب: الرابط + النوع + البيانات
-    const res = await fetch(API + '?action=' + action, {
+    const res = await fetch(url.toString(), {
         method: options.method || 'GET',
         credentials: 'same-origin',          // عشان الكوكي بتاع الجلسة يتبعت
         headers: { 'Content-Type': 'application/json' },
@@ -58,12 +67,17 @@ function money(value) {
 }
 
 // الحالة تتحول لشارة ملوّنة (نفس ألوان النظام الكبير)
+// الحالة: الاسم العربي + اللون. نفس اللون بيتستخدم في تلات أماكن
+// عشان الشاشتين يبقوا متفقين:
+//   1) شارة الحالة في جدول الطلبات
+//   2) شريحة الحالة في الباي شارت
+//   3) المربع الصغير في الليجند
 const STATUS = {
-    new:       { label: 'جديد',    css: 'badge-info' },
-    pending:   { label: 'مؤكد',    css: 'badge-warn' },
-    shipping:  { label: 'في الطريق', css: 'badge-blue' },
-    delivered: { label: 'تم التسليم', css: 'badge-ok' },
-    cancelled: { label: 'ملغي',    css: 'badge-danger' },
+    new:       { label: 'جديد',      color: 'var(--status-new)' },
+    pending:   { label: 'مؤكد',      color: 'var(--status-pending)' },
+    shipping:  { label: 'في الطريق', color: 'var(--status-shipping)' },
+    delivered: { label: 'تم التسليم', color: 'var(--status-delivered)' },
+    cancelled: { label: 'ملغي',      color: 'var(--status-cancelled)' },
 };
 
 const STATUS_CHART_COLORS = {
@@ -75,8 +89,9 @@ const STATUS_CHART_COLORS = {
 };
 
 function badge(status) {
-    const s = STATUS[status] || { label: status, css: 'badge-info' };
-    return '<span class="badge ' + s.css + '">' + esc(s.label) + '</span>';
+    const s = STATUS[status] || { label: status, color: 'var(--status-new)' };
+    return '<span class="badge badge-status" style="--badge-color:' + s.color + '">' +
+        esc(s.label) + '</span>';
 }
 
 // التاريخ: 2026-12-21 10:00:00 تبقى 21 Dec 2026
@@ -111,41 +126,99 @@ function showApp(user) {
     });
 }
 
-/* ---------- 5) تحميل الطلبات و رسمها في الجدول ---------- */
+/* ---------- 5) شريط الفلاتر ----------
+   الفلاتر بتتبعت للسيرفر، و السيرفر هو اللي بيعمل الـ WHERE في SQL.
+   الصفحة مش بتفلتر أي صف بنفسها، و مفيش أي حاجة تانية بتتبني من الأول. */
+
+// خيارات الفلاتر (تجار، مدن، حالات) كلها بتيجي من الداتابيز في طلب واحد
+async function fillFilters() {
+    const data = await api('filter_options');
+
+    $('filter-trader').innerHTML = '<option value="">كل التجار</option>' +
+        data.traders.map((t) => '<option value="' + t.id + '">' + esc(t.name) + '</option>').join('');
+
+    $('filter-city').innerHTML = '<option value="">كل المدن</option>' +
+        data.cities.map((c) => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('');
+
+    $('filter-status').innerHTML = '<option value="">كل الحالات</option>' +
+        data.statuses.map((s) =>
+            '<option value="' + esc(s) + '">' + esc((STATUS[s] || { label: s }).label) + '</option>'
+        ).join('');
+}
+
+// القيم اللي في الشريط دلوقتي
+function filterValues() {
+    return {
+        trader_id: $('filter-trader').value,
+        city_id:   $('filter-city').value,
+        status:    $('filter-status').value,
+        date_from: $('filter-date-from').value,
+        date_to:   $('filter-date-to').value,
+        q:         $('filter-search').value.trim(),
+    };
+}
+
+// كام فلتر مفعّل دلوقتي
+function activeFilterCount() {
+    const values = filterValues();
+    return Object.keys(values).filter((key) => values[key] !== '').length;
+}
+
+// سطر "ظهر كام طلب من كام"
+function renderFilterSummary(data) {
+    $('filter-summary').textContent = activeFilterCount() === 0
+        ? 'كل الطلبات: ' + data.total
+        : 'ظهر ' + data.count + ' من ' + data.total + ' طلب';
+}
+
+// تصفير كل الفلاتر و إعادة تحميل الجدول كامل
+function resetFilters() {
+    $('filter-trader').value = '';
+    $('filter-city').value = '';
+    $('filter-status').value = '';
+    $('filter-date-from').value = '';
+    $('filter-date-to').value = '';
+    $('filter-search').value = '';
+    loadOrders();
+}
+
+/* ---------- 5-ب) تحميل الطلبات و رسمها في الجدول ---------- */
 async function loadOrders() {
     const tbody = $('orders-body');
 
     try {
-        const data = await api('list_orders');   // GET /api?action=list_orders
+        // GET /api?action=list_orders&trader_id=1&status=delivered ...
+        // الفلترة كلها في SQL جوه السيرفر.
+        const data = await api('list_orders', { params: filterValues() });
 
-        // لو مفيش طلبات، بنكتب سطر واحد في نص الجدول
+        // لو مفيش طلبات مطابقة، بنكتب سطر واحد في نص الجدول
         if (data.orders.length === 0) {
-            tbody.innerHTML = '<tr><td class="empty-row" colspan="8">مفيش طلبات لسه</td></tr>';
-            $('orders-count').textContent = '';
-            return;
+            tbody.innerHTML = '<tr><td class="empty-row" colspan="8">مفيش طلبات مطابقة</td></tr>';
+        } else {
+            // بنبني صف HTML لكل طلب
+            // لاحظ: الشحن و الإجمالي (o.shipping_cost و o.total_cost) جايين
+            // جاهزين من الداتابيز. الصفحة مش بتحسب أي حاجة، بتعرض بس.
+            tbody.innerHTML = data.orders.map((o) => `
+                <tr>
+                    <td>${esc(o.order_no)}</td>
+                    <td>${esc(o.trader_name)}</td>
+                    <td>${esc(o.city_name)}</td>
+                    <td class="num">${money(o.goods_cost)}</td>
+                    <td class="num">${money(o.shipping_cost)}</td>
+                    <td class="num"><strong>${money(o.total_cost)}</strong></td>
+                    <td>${badge(o.status)}</td>
+                    <td>${shortDate(o.created_at)}</td>
+                </tr>
+            `).join('');
         }
 
-        // بنبني صف HTML لكل طلب
-        // لاحظ: الشحن و الإجمالي (o.shipping_cost و o.total_cost) جايين
-        // جاهزين من الداتابيز. الصفحة مش بتحسب أي حاجة، بتعرض بس.
-        tbody.innerHTML = data.orders.map((o) => `
-            <tr>
-                <td>${esc(o.order_no)}</td>
-                <td>${esc(o.trader_name)}</td>
-                <td>${esc(o.city_name)}</td>
-                <td class="num">${money(o.goods_cost)}</td>
-                <td class="num">${money(o.shipping_cost)}</td>
-                <td class="num"><strong>${money(o.total_cost)}</strong></td>
-                <td>${badge(o.status)}</td>
-                <td>${shortDate(o.created_at)}</td>
-            </tr>
-        `).join('');
-
-        // عدد الطلبات في رأس البانل
-        $('orders-count').textContent = data.orders.length + ' طلب';
+        // عدد الطلبات في رأس البانل + سطر عدد الطلبات المطابقة
+        $('orders-count').textContent = data.count + ' طلب';
+        renderFilterSummary(data);
     } catch (err) {
         // لو السيرفر وقع أو الداتابيز مش متوصلة
         tbody.innerHTML = '<tr><td class="empty-row" colspan="8">' + esc(err.message) + '</td></tr>';
+        $('filter-summary').textContent = '';
     }
 }
 
@@ -308,20 +381,7 @@ async function loadDashboard() {
         $('stat-shipping').textContent = money(d.totals.shipping);
         $('stat-total').textContent = money(d.totals.total);
 
-        // الطلبات حسب الحالة
-        $('status-body').innerHTML = d.by_status.length === 0
-            ? '<tr><td class="empty-row" colspan="5">مفيش طلبات لسه</td></tr>'
-            : d.by_status.map((row) => `
-                <tr>
-                    <td>${badge(row.status)}</td>
-                    <td class="num">${row.orders}</td>
-                    <td class="num">${money(row.goods)}</td>
-                    <td class="num">${money(row.shipping)}</td>
-                    <td class="num"><strong>${money(row.total)}</strong></td>
-                </tr>
-            `).join('');
-
-        // Draw the order-share pie beside the existing status table data.
+        // توزيع الحالات: الباي شارت و الليجند بس (الجدول اتشال)
         renderStatusPie(d.by_status);
 
         // التجار و المدن
@@ -420,7 +480,8 @@ async function start() {
     try {
         const data = await api('me');   // GET /api?action=me
         showApp(data.user);
-        await fillSelects();
+        await fillSelects();            // اختيارات مودال "طلب جديد"
+        await fillFilters();            // اختيارات شريط الفلاتر
         await loadOrders();
     } catch (e) {
         showLogin();                    // مفيش جلسة
@@ -442,6 +503,20 @@ document.querySelectorAll('.nav-item').forEach((link) => {
         showView(link.dataset.view);
     });
 });
+
+// شريط الفلاتر: أي تغيير في قائمة أو تاريخ يعيد تحميل الجدول
+['filter-trader', 'filter-city', 'filter-status', 'filter-date-from', 'filter-date-to']
+    .forEach((id) => $(id).addEventListener('change', loadOrders));
+
+// البحث برقم الطلب: بنستنى المستخدم يخلص كتابة (300 مللي) قبل ما نسأل السيرفر
+let searchTimer = null;
+$('filter-search').addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadOrders, 300);
+});
+
+// زرار "تصفير" بيرجّع كل الفلاتر و الجدول كامل
+$('btn-reset-filters').addEventListener('click', resetFilters);
 
 // زرار "تحديث" في لوحة الإحصائيات
 $('btn-refresh-dashboard').addEventListener('click', loadDashboard);

@@ -127,6 +127,48 @@
                 <span class="muted small" id="orders-count"></span>
             </div>
 
+            <!-- شريط الفلاتر: كل الاختيارات بتيجي من الداتابيز،
+                 و أي تغيير فيها بيعيد تحميل الجدول من السيرفر.
+                 مفيش أي فلترة بتحصل هنا في الصفحة. -->
+            <div class="filter-bar" id="filter-bar">
+                <div class="filter-field">
+                    <label for="filter-trader">التاجر</label>
+                    <select id="filter-trader"></select>
+                </div>
+
+                <div class="filter-field">
+                    <label for="filter-city">المدينة</label>
+                    <select id="filter-city"></select>
+                </div>
+
+                <div class="filter-field">
+                    <label for="filter-status">الحالة</label>
+                    <select id="filter-status"></select>
+                </div>
+
+                <div class="filter-field">
+                    <label for="filter-date-from">من تاريخ</label>
+                    <input type="date" id="filter-date-from">
+                </div>
+
+                <div class="filter-field">
+                    <label for="filter-date-to">إلى تاريخ</label>
+                    <input type="date" id="filter-date-to">
+                </div>
+
+                <div class="filter-field">
+                    <label for="filter-search">رقم الطلب</label>
+                    <input type="search" id="filter-search" placeholder="ORD-2026-0001" dir="ltr">
+                </div>
+
+                <div class="filter-actions">
+                    <button type="button" class="btn btn-ghost" id="btn-reset-filters">تصفير</button>
+                </div>
+            </div>
+
+            <!-- سطر عدد الطلبات المطابقة -->
+            <div class="filter-summary" id="filter-summary"></div>
+
             <div class="table-wrap">
                 <table class="data">
                     <thead>
@@ -185,32 +227,18 @@
 
         <div class="dash-grid">
 
-            <!-- الطلبات حسب الحالة -->
+            <!-- الطلبات حسب الحالة: باي شارت + ليجند بس (مفيش جدول أرقام) -->
             <div class="panel">
                 <div class="panel-head">
                     <div class="panel-title">الطلبات حسب الحالة</div>
+                    <span class="muted small">توزيع عدد الطلبات</span>
                 </div>
-                <div class="table-wrap">
-                    <table class="data">
-                        <thead>
-                        <tr>
-                            <th>الحالة</th>
-                            <th class="num">عدد الطلبات</th>
-                            <th class="num">البضاعة</th>
-                            <th class="num">الشحن</th>
-                            <th class="num">الإجمالي</th>
-                        </tr>
-                        </thead>
-                        <tbody id="status-body"></tbody>
-                    </table>
-                </div>
-                    <div class="status-chart-block">
-                        <div class="status-chart-title">توزيع عدد الطلبات حسب الحالة</div>
-                        <div class="status-chart-layout">
-                            <div class="status-pie" id="status-pie" role="img" aria-label="توزيع الطلبات حسب الحالة"></div>
-                            <ul class="status-legend" id="status-legend" aria-label="نسبة الطلبات حسب الحالة"></ul>
-                        </div>
+                <div class="status-chart-block">
+                    <div class="status-chart-layout">
+                        <div class="status-pie" id="status-pie" role="img" aria-label="توزيع الطلبات حسب الحالة"></div>
+                        <ul class="status-legend" id="status-legend" aria-label="نسبة الطلبات حسب الحالة"></ul>
                     </div>
+                </div>
             </div>
 
             <!-- المبيعات بالشهر: أعمدة divs عادية، مفيش مكتبة و لا CDN -->
