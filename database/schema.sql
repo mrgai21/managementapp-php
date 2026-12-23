@@ -33,6 +33,8 @@ CREATE TABLE users (
 
 -- ------------------------------------------------------------
 -- 2) traders : التجار اللي بيبعتوا الطلبات
+--    شركة الشحن هي الحلقة اللي بين الشركة المنتجة و التاجر،
+--    فعشان كده التاجر هو الطرف التاني في الطلب (مفيش "عميل").
 -- ------------------------------------------------------------
 CREATE TABLE traders (
   id    INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -42,27 +44,44 @@ CREATE TABLE traders (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
--- 3) cities : المدن و سعر الشحن لكل مدينة
+-- 3) cities : المدن اللي بنشحن ليها
+--    (سعر الشحن بقى نسبة من تكلفة البضاعة، شوف عمود
+--     shipping_cost جوه جدول orders تحت)
 -- ------------------------------------------------------------
 CREATE TABLE cities (
-  id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name         VARCHAR(80) NOT NULL,
-  shipping_fee DECIMAL(10,2) NOT NULL DEFAULT 0.00,     -- سعر الشحن
+  id   INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(80) NOT NULL,
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
 -- 4) orders : الطلبات نفسها
 --    trader_id و city_id بيعملوا "علاقة" بالجدولين التانيين
+--
+--    أهم جزء في الجدول ده: الفلوس كلها DECIMAL (مش FLOAT)
+--    عشان الحساب يبقى بالمليم بالظبط، و الشحن و الإجمالي
+--    أعمدة محسوبة (GENERATED ... STORED) يعني الداتابيز نفسها
+--    هي اللي بتحسبهم، مش السيرفر و لا الصفحة:
+--
+--      shipping_cost = 10% من goods_cost
+--      total_cost    = goods_cost + shipping_cost
+--
+--    كلمة STORED معناها إن القيمة بتتحسب مرة واحدة وقت الإدخال
+--    و بتتحفظ في الجدول زي أي عمود عادي، فبتيجي جاهزة في أي SELECT.
+--    و المستخدم بيبعت goods_cost بس، و الباقي الداتابيز بتعمله.
 -- ------------------------------------------------------------
 CREATE TABLE orders (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
   order_no      VARCHAR(24) NOT NULL,                   -- ORD-2026-0001
   trader_id     INT UNSIGNED NOT NULL,                  -- التاجر صاحب الطلب
   city_id       INT UNSIGNED NOT NULL,                  -- المدينة
-  customer_name VARCHAR(120) NOT NULL,                  -- اسم العميل
-  phone         VARCHAR(30)  NOT NULL,                  -- تليفون العميل
-  order_cost    DECIMAL(10,2) NOT NULL DEFAULT 0.00,    -- تكلفة الطلب
+  goods_cost    DECIMAL(12,2) NOT NULL DEFAULT 0.00,    -- تكلفة البضاعة (اللي بنكتبه)
+  shipping_cost DECIMAL(12,2)
+                GENERATED ALWAYS AS (ROUND(goods_cost * 0.10, 2)) STORED,
+                                                        -- 10% من تكلفة البضاعة (محسوب)
+  total_cost    DECIMAL(12,2)
+                GENERATED ALWAYS AS (goods_cost + shipping_cost) STORED,
+                                                        -- البضاعة + الشحن (محسوب)
   status        ENUM('new','pending','shipping','delivered','cancelled')
                 NOT NULL DEFAULT 'new',
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -89,16 +108,18 @@ INSERT INTO traders (id, name, phone) VALUES
 (2, 'Amir Stores', '01000000022'),
 (3, 'Nour Pharmacy Supplies', '01000000033');
 
-INSERT INTO cities (id, name, shipping_fee) VALUES
-(1, 'Nasr City', 95.00),
-(2, 'Maadi', 95.00),
-(3, 'Dokki', 90.00),
-(4, 'Smouha', 110.00);
+INSERT INTO cities (id, name) VALUES
+(1, 'Nasr City'),
+(2, 'Maadi'),
+(3, 'Dokki'),
+(4, 'Smouha');
 
-INSERT INTO orders (order_no, trader_id, city_id, customer_name, phone, order_cost, status, created_at) VALUES
-('ORD-2026-0001', 1, 1, 'Salma Ibrahim', '01011112222', 1250.00, 'delivered', '2026-12-18 10:15:00'),
-('ORD-2026-0002', 2, 3, 'Omar Khaled',   '01022223333',  860.00, 'delivered', '2026-12-19 09:40:00'),
-('ORD-2026-0003', 3, 4, 'Dina Samir',    '01033334444', 2340.00, 'shipping',  '2026-12-20 13:10:00'),
-('ORD-2026-0004', 1, 2, 'Youssef Adel',  '01044445555',  640.00, 'cancelled', '2026-12-20 15:20:00'),
-('ORD-2026-0005', 2, 4, 'Mona Fathy',    '01055556666', 1980.00, 'pending',   '2026-12-21 08:55:00'),
-('ORD-2026-0006', 1, 1, 'Sherif Younes', '01066667777',  430.00, 'new',       '2026-12-21 10:00:00');
+-- لاحظ: بنكتب goods_cost بس. shipping_cost و total_cost
+-- الداتابيز بتحسبهم لوحدها وقت الإدخال.
+INSERT INTO orders (order_no, trader_id, city_id, goods_cost, status, created_at) VALUES
+('ORD-2026-0001', 1, 1, 1250.00, 'delivered', '2026-12-18 10:15:00'),
+('ORD-2026-0002', 2, 3,  860.00, 'delivered', '2026-12-19 09:40:00'),
+('ORD-2026-0003', 3, 4, 2340.00, 'shipping',  '2026-12-20 13:10:00'),
+('ORD-2026-0004', 1, 2,  640.00, 'cancelled', '2026-12-20 15:20:00'),
+('ORD-2026-0005', 2, 4, 1980.00, 'pending',   '2026-12-21 08:55:00'),
+('ORD-2026-0006', 1, 1,  430.00, 'new',       '2026-12-21 10:00:00');
