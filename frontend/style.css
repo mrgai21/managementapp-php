@@ -22,10 +22,10 @@
        نفس اللون بيتستخدم في شارة الحالة في جدول الطلبات،
        و في شريحة الباي شارت، و في مربع الليجند. */
     --status-new: #2563eb;        /* أزرق */
-    --status-pending: #b45309;    /* برتقالي غامق */
-    --status-shipping: #7c3aed;   /* بنفسجي */
+    --status-pending: #21c4ff;    /* برتقالي غامق */
+    --status-shipping: #ff7810;   /* بنفسجي */
     --status-delivered: #15803d;  /* أخضر */
-    --status-cancelled: #dc2626;  /* أحمر */
+    --status-cancelled: #dc2626c6;  /* أحمر */
     --radius: 10px;
     --radius-lg: 14px;
     --font: "Segoe UI", Tahoma, Roboto, "Noto Sans Arabic", system-ui, sans-serif;
