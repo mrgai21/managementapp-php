@@ -1,9 +1,10 @@
 /* ============================================================
    AL-ARABI - ملف الجافاسكريبت الوحيد
-   وظيفته 3 حاجات بس:
+   وظيفته 4 حاجات بس:
      1) يكلم الـ API (سيرفر Node.js) و يجيب البيانات
      2) يحط البيانات في الجدول
      3) يبعت الطلب الجديد لما تدوس "حفظ"
+     4) يرسم لوحة الإحصائيات (نفس الصفحة، شاشة تانية)
    مفيش أي مكتبة خارجية و مفيش build step.
    ============================================================ */
 
@@ -140,7 +141,122 @@ async function loadOrders() {
     }
 }
 
-/* ---------- 6) تعبئة الاختيارين (التجار و المدن) ---------- */
+/* ---------- 6) التبديل بين شاشة الطلبات و شاشة الإحصائيات ----------
+   الصفحة واحدة، و الشاشتين موجودين فيها. بنخفي واحدة و نظهر التانية
+   بالـ hidden، و بنغيّر عنوان الشريط اللي فوق. مفيش صفحة جديدة و لا reload. */
+const VIEWS = {
+    orders:    { section: 'orders-view',    title: 'الطلبات' },
+    dashboard: { section: 'dashboard-view', title: 'الإحصائيات' },
+};
+
+async function showView(name) {
+    Object.keys(VIEWS).forEach((key) => {
+        $(VIEWS[key].section).hidden = (key !== name);
+    });
+
+    // اللينك اللي في السايدبار يبقى هو الـ active
+    document.querySelectorAll('.nav-item').forEach((link) => {
+        link.classList.toggle('active', link.dataset.view === name);
+    });
+
+    $('topbar-title').textContent = VIEWS[name].title;
+
+    // الإحصائيات بتتحمّل كل مرة نفتحها، عشان الأرقام تبقى حديثة
+    if (name === 'dashboard') await loadDashboard();
+}
+
+/* ---------- 7) لوحة الإحصائيات ----------
+   طلب واحد بس: /api?action=dashboard
+   كل الأرقام جاهزة من الداتابيز (SUM و GROUP BY)، و احنا بنعرضها بس. */
+
+// أسماء الشهور بالعربي عشان الشارت يبقى مقروء
+const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+                'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+// "2026-12" تبقى "ديسمبر 2026"
+function monthLabel(value) {
+    const parts = String(value).split('-');
+    const index = Number(parts[1]) - 1;
+    return (MONTHS[index] || parts[1]) + ' ' + parts[0];
+}
+
+// جدول فلوس: نفس الشكل للتجار و المدن (الاسم في أول عمود)
+function moneyRows(rows, nameKey) {
+    if (rows.length === 0) {
+        return '<tr><td class="empty-row" colspan="5">مفيش بيانات لسه</td></tr>';
+    }
+    return rows.map((row) => `
+        <tr>
+            <td>${esc(row[nameKey])}</td>
+            <td class="num">${row.orders}</td>
+            <td class="num">${money(row.goods)}</td>
+            <td class="num">${money(row.shipping)}</td>
+            <td class="num"><strong>${money(row.total)}</strong></td>
+        </tr>
+    `).join('');
+}
+
+// الشارت: عمود لكل شهر، طوله نسبة من أعلى شهر
+function renderChart(rows) {
+    const box = $('month-chart');
+
+    if (rows.length === 0) {
+        box.innerHTML = '<div class="empty-row">مفيش بيانات لسه</div>';
+        return;
+    }
+
+    // أعلى إجمالي، عشان نعرف نطول كل عمود. ده رسم بس، مش حساب أرقام.
+    const max = Math.max(...rows.map((row) => Number(row.total)));
+
+    box.innerHTML = rows.map((row) => {
+        const height = max > 0 ? Math.round((Number(row.total) / max) * 100) : 0;
+        return `
+            <div class="bar-col">
+                <div class="bar-value">${money(row.total)}</div>
+                <div class="bar-track"><div class="bar" style="height:${height}%"></div></div>
+                <div class="bar-label">${esc(monthLabel(row.month))}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function loadDashboard() {
+    try {
+        const data = await api('dashboard');   // طلب واحد لكل الأرقام
+        const d = data.dashboard;
+
+        // الكروت الأربعة اللي فوق
+        $('stat-orders').textContent = d.totals.orders;
+        $('stat-goods').textContent = money(d.totals.goods);
+        $('stat-shipping').textContent = money(d.totals.shipping);
+        $('stat-total').textContent = money(d.totals.total);
+
+        // الطلبات حسب الحالة
+        $('status-body').innerHTML = d.by_status.length === 0
+            ? '<tr><td class="empty-row" colspan="5">مفيش طلبات لسه</td></tr>'
+            : d.by_status.map((row) => `
+                <tr>
+                    <td>${badge(row.status)}</td>
+                    <td class="num">${row.orders}</td>
+                    <td class="num">${money(row.goods)}</td>
+                    <td class="num">${money(row.shipping)}</td>
+                    <td class="num"><strong>${money(row.total)}</strong></td>
+                </tr>
+            `).join('');
+
+        // التجار و المدن
+        $('trader-body').innerHTML = moneyRows(d.by_trader, 'trader_name');
+        $('city-body').innerHTML = moneyRows(d.by_city, 'city_name');
+
+        // الشارت
+        renderChart(d.by_month);
+    } catch (err) {
+        // لو السيرفر وقع أو الداتابيز مش متوصلة
+        $('month-chart').innerHTML = '<div class="empty-row">' + esc(err.message) + '</div>';
+    }
+}
+
+/* ---------- 8) تعبئة الاختيارين (التجار و المدن) ---------- */
 async function fillSelects() {
     const traders = await api('list_traders');
     $('trader_id').innerHTML = traders.traders
@@ -153,7 +269,7 @@ async function fillSelects() {
         .join('');
 }
 
-/* ---------- 7) المودال: فتح و قفل ---------- */
+/* ---------- 9) المودال: فتح و قفل ---------- */
 function openModal() {
     $('order-error').hidden = true;     // ننضف رسالة الخطأ القديمة
     $('order-form').reset();            // ننضف الخانات
@@ -165,7 +281,7 @@ function closeModal() {
     $('order-modal').classList.remove('open');
 }
 
-/* ---------- 8) حفظ الطلب الجديد ---------- */
+/* ---------- 10) حفظ الطلب الجديد ---------- */
 async function saveOrder(event) {
     event.preventDefault();             // نمنع الفورم إنه يعمل refresh للصفحة
 
@@ -190,7 +306,7 @@ async function saveOrder(event) {
     }
 }
 
-/* ---------- 9) تسجيل الدخول ---------- */
+/* ---------- 11) تسجيل الدخول ---------- */
 async function login(event) {
     event.preventDefault();
 
@@ -208,13 +324,13 @@ async function login(event) {
     }
 }
 
-/* ---------- 10) تسجيل الخروج ---------- */
+/* ---------- 12) تسجيل الخروج ---------- */
 async function logout() {
     try { await api('logout', { method: 'POST' }); } catch (e) { /* الكوكي ممكن تكون راحت */ }
     showLogin();
 }
 
-/* ---------- 11) البداية ----------
+/* ---------- 13) البداية ----------
    أول ما الصفحة تفتح: نسأل السيرفر "مين أنا؟"
    لو فيه جلسة مفتوحة، بندخل على طول. لو لأ، بنعرض شاشة الدخول. */
 async function start() {
@@ -228,13 +344,24 @@ async function start() {
     }
 }
 
-/* ---------- 12) ربط الأزرار بالدوال ---------- */
+/* ---------- 14) ربط الأزرار بالدوال ---------- */
 $('login-form').addEventListener('submit', login);
 $('order-form').addEventListener('submit', saveOrder);
 $('btn-new-order').addEventListener('click', openModal);
 $('btn-close-modal').addEventListener('click', closeModal);
 $('btn-cancel-modal').addEventListener('click', closeModal);
 $('btn-logout').addEventListener('click', logout);
+
+// لينكات السايدبار: تبديل الشاشة من غير ما الصفحة تروح لـ "#"
+document.querySelectorAll('.nav-item').forEach((link) => {
+    link.addEventListener('click', (event) => {
+        event.preventDefault();
+        showView(link.dataset.view);
+    });
+});
+
+// زرار "تحديث" في لوحة الإحصائيات
+$('btn-refresh-dashboard').addEventListener('click', loadDashboard);
 
 // أي دوسة على الخلفية الغامقة بتقفل المودال
 $('order-modal').addEventListener('click', (event) => {

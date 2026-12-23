@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <!-- ============================================================
      AL-ARABI - النسخة الصغيرة للتعلم
-     الصفحة الوحيدة في المشروع، وفيها 3 حاجات فوق بعض:
+     الصفحة الوحيدة في المشروع، وفيها 4 حاجات فوق بعض:
        1) شاشة الدخول   (تظهر الأول)
-       2) جدول الطلبات  (يظهر بعد الدخول)
-       3) مودال طلب جديد (مخفي لحد ما تدوس على الزرار)
+       2) شاشة الطلبات  (جدول الطلبات - بعد الدخول)
+       3) شاشة الإحصائيات (اللوحة - نفس الصفحة، شاشة تانية جنب الطلبات)
+       4) مودال طلب جديد (مخفي لحد ما تدوس على الزرار)
      ============================================================ -->
 <html lang="ar" dir="rtl">
 <head>
@@ -75,8 +76,10 @@
 
         <div class="nav-scroll">
             <div class="nav-section">القائمة</div>
-            <!-- صفحة واحدة بس، فهي دايمًا الـ active -->
-            <a class="nav-item active" href="#">الطلبات</a>
+            <!-- شاشتين في نفس الصفحة: app.js بيخفي واحدة و يظهر التانية
+                 بالكلاس active، و من غير أي صفحة جديدة -->
+            <a class="nav-item active" href="#" data-view="orders">الطلبات</a>
+            <a class="nav-item" href="#" data-view="dashboard">الإحصائيات</a>
         </div>
 
         <div class="sidebar-footer">
@@ -88,7 +91,7 @@
 
     <!-- ---------- الشريط اللي فوق ---------- -->
     <header class="topbar">
-        <div class="topbar-title">الطلبات</div>
+        <div class="topbar-title" id="topbar-title">الطلبات</div>
         <div class="topbar-right">
             <div class="profile">
                 <div class="avatar" id="me-avatar">?</div>
@@ -102,6 +105,9 @@
 
     <!-- ---------- محتوى الصفحة ---------- -->
     <main class="app-body">
+
+    <!-- ===== الشاشة الأولى: الطلبات ===== -->
+    <section id="orders-view">
 
         <!-- عنوان الصفحة + زرار طلب جديد -->
         <div class="page-head">
@@ -140,11 +146,129 @@
                 </table>
             </div>
         </div>
+    </section>
+
+    <!-- ===== الشاشة التانية: الإحصائيات =====
+         كل الأرقام اللي تحت بتيجي من طلب واحد بس:
+         /api?action=dashboard -->
+    <section id="dashboard-view" hidden>
+
+        <div class="page-head">
+            <div>
+                <div class="page-title">الإحصائيات</div>
+                <div class="page-date">أرقام محسوبة في الداتابيز من جدول الطلبات</div>
+            </div>
+            <div class="page-actions">
+                <button class="btn btn-ghost" id="btn-refresh-dashboard" type="button">تحديث</button>
+            </div>
+        </div>
+
+        <!-- أربع كروت: عدد الطلبات + التلاتة فلوس -->
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-label">عدد الطلبات</div>
+                <div class="stat-value" id="stat-orders">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">تكلفة البضاعة</div>
+                <div class="stat-value" id="stat-goods">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">تكلفة الشحن</div>
+                <div class="stat-value" id="stat-shipping">-</div>
+            </div>
+            <div class="stat-card stat-card-strong">
+                <div class="stat-label">الإجمالي</div>
+                <div class="stat-value" id="stat-total">-</div>
+            </div>
+        </div>
+
+        <div class="dash-grid">
+
+            <!-- الطلبات حسب الحالة -->
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="panel-title">الطلبات حسب الحالة</div>
+                </div>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th>الحالة</th>
+                            <th class="num">عدد الطلبات</th>
+                            <th class="num">البضاعة</th>
+                            <th class="num">الشحن</th>
+                            <th class="num">الإجمالي</th>
+                        </tr>
+                        </thead>
+                        <tbody id="status-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- المبيعات بالشهر: أعمدة divs عادية، مفيش مكتبة و لا CDN -->
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="panel-title">المبيعات بالشهر</div>
+                    <span class="muted small">الإجمالي لكل شهر</span>
+                </div>
+                <div class="chart" id="month-chart"></div>
+            </div>
+        </div>
+
+        <div class="dash-grid">
+
+            <!-- الإجمالي لكل تاجر -->
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="panel-title">الإجمالي لكل تاجر</div>
+                    <span class="muted small">الأعلى الأول</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th>التاجر</th>
+                            <th class="num">عدد الطلبات</th>
+                            <th class="num">البضاعة</th>
+                            <th class="num">الشحن</th>
+                            <th class="num">الإجمالي</th>
+                        </tr>
+                        </thead>
+                        <tbody id="trader-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- الإجمالي لكل مدينة -->
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="panel-title">الإجمالي لكل مدينة</div>
+                    <span class="muted small">الأعلى الأول</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th>المدينة</th>
+                            <th class="num">عدد الطلبات</th>
+                            <th class="num">البضاعة</th>
+                            <th class="num">الشحن</th>
+                            <th class="num">الإجمالي</th>
+                        </tr>
+                        </thead>
+                        <tbody id="city-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
     </main>
 </div>
 
 <!-- ============================================================
-     3) مودال "طلب جديد"
+     4) مودال "طلب جديد"
      مخفي في الأول، وبيتفتح لما تدوس على زرار "طلب جديد"
      ============================================================ -->
 <div class="modal-backdrop" id="order-modal">
