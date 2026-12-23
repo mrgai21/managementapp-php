@@ -2,7 +2,7 @@
   "name": "shipping-mini",
   "version": "1.0.0",
   "private": true,
-  "description": "AL-ARABI - نسخة صغيرة للتعلم: فرونت اند واحد + سيرفر Node.js واحد",
+  "description": "Shipping Management System - نسخة صغيرة للتعلم: فرونت اند واحد + سيرفر Node.js واحد",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

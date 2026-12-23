@@ -1,6 +1,6 @@
-# AL-ARABI — نسخة صغيرة للتعلم (باك اند Node.js)
+# Shipping Company - نسخة صغيرة للتعلم (باك اند Node.js)
 
-دي نفس النسخة المصغّرة من نظام شركة الشحن **AL-ARABI**، بس الباك اند بقى **جافاسكريبت (Node.js)**
+دي نفس النسخة المصغّرة من **Shipping Management System** لشركة الشحن **Shipping Company**، بس الباك اند بقى **جافاسكريبت (Node.js)**
 بدل PHP. الشكل و الصفحة و الجداول و العمليات زي ما هما بالظبط — اللي اتغير هو السيرفر بس.
 
 الهدف مش إنها تشتغل بكفاءة زي النظام الكبير، الهدف إنك تفتح أي ملف و تفهمه سطر بسطر.
@@ -87,7 +87,7 @@ shipping-mini-js/
    لازم تشوف في الشاشة:
 
    ```
-   AL-ARABI شغال على http://localhost:3000
+   Shipping Company is running at http://localhost:3000
    ```
 
    **سيب الشاشة دي مفتوحة** — لو قفلتها السيرفر بيقف. عشان توقفه دوس `Ctrl + C`.
@@ -95,9 +95,9 @@ shipping-mini-js/
 7. **افتح المتصفح** على <http://localhost:3000>
 
 8. **سجّل الدخول**:
-   - الإيميل: `admin@alarabi.test`
+   - الإيميل: `admin@shipping.test`
    - الباسورد: `admin123`
-   - (فيه كمان حساب تاجر: `trader@alarabi.test` / `trader123`)
+   - (فيه كمان حساب تاجر: `trader@shipping.test` / `trader123`)
 
 > **مهم:** العنوان بقى `http://localhost:3000` و خلاص — مفيش `/shipping-mini/frontend/index.html`
 > و مفيش دبل كليك على `index.html`. السيرفر هو اللي بيبعت الصفحة، و عشان كده الصفحة و الـ API

@@ -1,6 +1,6 @@
 /**
  * ============================================================
- *  AL-ARABI - ملف السيرفر الوحيد (Node.js + Express)
+ *  Shipping Company - ملف السيرفر الوحيد (Node.js + Express)
  *
  *  ده نفس ملف api.php بالظبط، بس بالجافاسكريبت. نفس العمليات
  *  الثمانية، و نفس شكل الرد، و نفس الجلسة. الفرق الوحيد إن
@@ -572,6 +572,6 @@ app.get('/', (req, res) => {
 const PORT = 3000;
 
 app.listen(PORT, () => {
-    console.log('AL-ARABI شغال على http://localhost:' + PORT);
+    console.log('Shipping Company running at http://localhost:' + PORT);
     console.log('الداتابيز: ' + DB.database + ' على ' + DB.host + ':' + DB.port);
 });
