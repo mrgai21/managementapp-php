@@ -14,9 +14,9 @@ shipping-mini-js/
 ├── server.js                 ← السيرفر كله في ملف واحد (Express + الجلسة + الـ API + تقديم الصفحة)
 ├── package.json              ← اسم المشروع و المكتبات اللي محتاجينها (npm install بيقراها)
 ├── frontend/                 ← كل حاجة المستخدم بيشوفها
-│   ├── index.html            ← الصفحة الوحيدة: شاشة الدخول + جدول الطلبات + مودال طلب جديد
+│   ├── index.html            ← الصفحة الوحيدة: الدخول + الطلبات + الإحصائيات + مودال طلب جديد
 │   ├── style.css             ← كل الألوان و الشكل (نفس ألوان النظام الكبير)
-│   └── app.js                ← كل الجافاسكريبت: بيسأل الـ API و يرسم الجدول و يبعت الطلب
+│   └── app.js                ← كل الجافاسكريبت: بيسأل الـ API و يرسم الجدول و اللوحة
 ├── database/
 │   └── schema.sql            ← الجداول الأربعة + بيانات تجربة جاهزة
 └── README.md                 ← الملف ده
@@ -27,12 +27,12 @@ shipping-mini-js/
 
 | الملف | بيعمل إيه | عدد السطور |
 |---|---|---|
-| `server.js` | كل العمليات في السيرفر + تقديم الصفحة | 373 |
+| `server.js` | كل العمليات في السيرفر + تقديم الصفحة | 462 |
 | `package.json` | المكتبات الأربعة | 16 |
-| `frontend/index.html` | الهيكل: الفورم، الجدول، المودال | 205 |
-| `frontend/style.css` | الشكل و الألوان | 525 |
-| `frontend/app.js` | المنطق في المتصفح | 245 |
-| `database/schema.sql` | الجداول و بيانات التجربة | 125 |
+| `frontend/index.html` | الهيكل: الفورم، الجدول، اللوحة، المودال | 329 |
+| `frontend/style.css` | الشكل و الألوان | 621 |
+| `frontend/app.js` | المنطق في المتصفح | 372 |
+| `database/schema.sql` | الجداول و بيانات التجربة | 131 |
 
 المكتبات الأربعة، و كل واحدة ليها بديل في نسخة الـ PHP:
 
@@ -125,6 +125,7 @@ shipping-mini-js/
 | `/api?action=create_order` | يضيف طلب جديد | الطلب اللي اتضاف |
 | `/api?action=list_traders` | أسماء التجار للاختيار | `traders: [...]` |
 | `/api?action=list_cities` | أسماء المدن للاختيار | `cities: [...]` |
+| `/api?action=dashboard` | كل أرقام لوحة الإحصائيات في رد واحد | `dashboard: {...}` |
 
 الشكل الموحّد للرد:
 
@@ -135,6 +136,49 @@ shipping-mini-js/
 
 الرد الموحّد ده هو اللي بيخلي `app.js` تتعامل مع كل العمليات بدالة واحدة بس (`api()`).
 و عشان كل العمليات على مسار واحد، في `server.js` مفيش غير `app.all('/api', ...)` واحدة فيها `switch`.
+
+### لوحة الإحصائيات (`action=dashboard`)
+
+شاشة الإحصائيات في نفس الصفحة (لينك **"الإحصائيات"** في السايدبار). الصفحة بتطلب
+`GET /api?action=dashboard` **مرة واحدة بس**، و السيرفر بيرد بكل الأرقام مع بعض:
+الإجماليات، و التقسيم حسب الحالة، و حسب التاجر، و حسب المدينة، و المبيعات بالشهر.
+لو عملنا راوت لكل رقم لوحده كانت الصفحة هتعمل ست طلبات؛ راوت واحد أبسط و أسرع.
+
+**الحساب كله في SQL، مش في الجافاسكريبت.** `SUM` بتجمع الفلوس، و `GROUP BY` بتقسّمها:
+
+```sql
+-- 1) الإجماليات: صف واحد
+SELECT COUNT(*)                        AS orders,
+       COALESCE(SUM(goods_cost), 0)    AS goods,
+       COALESCE(SUM(shipping_cost), 0) AS shipping,
+       COALESCE(SUM(total_cost), 0)    AS total
+FROM orders;
+```
+
+```sql
+-- 2) حسب الحالة (و نفس الفكرة للتاجر و المدينة، بس مع JOIN للاسم)
+SELECT status, COUNT(*) AS orders,
+       SUM(goods_cost) AS goods, SUM(shipping_cost) AS shipping, SUM(total_cost) AS total
+FROM orders
+GROUP BY status
+ORDER BY orders DESC, status;
+```
+
+```sql
+-- 3) المبيعات بالشهر: صف لكل شهر، و ده اللي الشارت بيرسمه
+SELECT DATE_FORMAT(created_at, '%Y-%m') AS month,
+       COUNT(*) AS orders,
+       SUM(total_cost) AS total
+FROM orders
+GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+ORDER BY month;
+```
+
+الصفحة بتستقبل الأرقام جاهزة و بتعرضها زي ما هي: أربع كروت فوق، و تلات جداول، و الشارت.
+الشارت أعمدة `div` عادية، طول العمود نسبة من أعلى شهر، **مفيش مكتبة رسم و لا CDN**،
+فالصفحة شغالة أوفلاين.
+
+> بيانات التجربة فيها طلبات من أكتوبر و نوفمبر و ديسمبر، عشان الشارت يبان فيه أكتر من شهر.
 
 ---
 

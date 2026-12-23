@@ -3,7 +3,7 @@
  *  AL-ARABI - ملف السيرفر الوحيد (Node.js + Express)
  *
  *  ده نفس ملف api.php بالظبط، بس بالجافاسكريبت. نفس العمليات
- *  السبعة، و نفس شكل الرد، و نفس الجلسة. الفرق الوحيد إن
+ *  الثمانية، و نفس شكل الرد، و نفس الجلسة. الفرق الوحيد إن
  *  السيرفر هنا شايل شغلتين مع بعض:
  *     1) بيقدّم الصفحة (فولدر frontend) بنفسه
  *     2) و بيرد على الـ API
@@ -14,6 +14,7 @@
  *      /api?action=login
  *      /api?action=list_orders
  *      /api?action=create_order
+ *      /api?action=dashboard
  *
  *  و الرد دايمًا JSON بالشكل ده:
  *      نجاح : { "ok": true,  ... بيانات }
@@ -325,6 +326,93 @@ async function doCreateOrder(req, res) {
     jsonOut(res, { ok: true, order: rows[0] });
 }
 
+/** action=dashboard : كل أرقام لوحة الإحصائيات في رد واحد.
+ *
+ *  ليه رد واحد؟ عشان الصفحة تعمل request واحد بس بدل ستة.
+ *  و ليه الحساب هنا في SQL؟ عشان الداتابيز هي اللي بتجمع (SUM)
+ *  و بتقسّم (GROUP BY)، فالصفحة بتستقبل الأرقام جاهزة و بتعرضها
+ *  زي ما هي، من غير أي حساب في الجافاسكريبت.
+ *
+ *  ملحوظة: الشحن و الإجمالي أعمدة محسوبة، فـ SUM(total_cost)
+ *  بيجمع الأرقام اللي الداتابيز حسبتها وقت الإدخال.
+ */
+async function doDashboard(req, res) {
+    if (!requireLogin(req, res)) return;
+
+    // (1) الإجماليات: صف واحد فيه العدد و مجموع التلاتة فلوس
+    //     COALESCE بتحط صفر بدل NULL لو الجدول فاضي
+    const [totals] = await pool.query(
+        `SELECT COUNT(*)                        AS orders,
+                COALESCE(SUM(goods_cost), 0)    AS goods,
+                COALESCE(SUM(shipping_cost), 0) AS shipping,
+                COALESCE(SUM(total_cost), 0)    AS total
+         FROM orders`
+    );
+
+    // (2) حسب الحالة: GROUP BY status معناها صف لكل حالة
+    const [byStatus] = await pool.query(
+        `SELECT status,
+                COUNT(*)           AS orders,
+                SUM(goods_cost)    AS goods,
+                SUM(shipping_cost) AS shipping,
+                SUM(total_cost)    AS total
+         FROM orders
+         GROUP BY status
+         ORDER BY orders DESC, status`
+    );
+
+    // (3) حسب التاجر: بنجمع على traders عشان الاسم، و الأعلى الأول
+    const [byTrader] = await pool.query(
+        `SELECT t.name             AS trader_name,
+                COUNT(*)           AS orders,
+                SUM(o.goods_cost)    AS goods,
+                SUM(o.shipping_cost) AS shipping,
+                SUM(o.total_cost)    AS total
+         FROM orders o
+         JOIN traders t ON t.id = o.trader_id
+         GROUP BY t.id, t.name
+         ORDER BY total DESC`
+    );
+
+    // (4) حسب المدينة: نفس الفكرة بس على cities
+    const [byCity] = await pool.query(
+        `SELECT c.name             AS city_name,
+                COUNT(*)           AS orders,
+                SUM(o.goods_cost)    AS goods,
+                SUM(o.shipping_cost) AS shipping,
+                SUM(o.total_cost)    AS total
+         FROM orders o
+         JOIN cities c ON c.id = o.city_id
+         GROUP BY c.id, c.name
+         ORDER BY total DESC`
+    );
+
+    // (5) المبيعات بالشهر: DATE_FORMAT بترجع "2026-12" لكل شهر
+    //     و ده اللي الشارت بيرسمه (عمود لكل شهر)
+    const [byMonth] = await pool.query(
+        `SELECT DATE_FORMAT(created_at, '%Y-%m') AS month,
+                COUNT(*)           AS orders,
+                SUM(goods_cost)    AS goods,
+                SUM(shipping_cost) AS shipping,
+                SUM(total_cost)    AS total
+         FROM orders
+         GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+         ORDER BY month`
+    );
+
+    jsonOut(res, {
+        ok: true,
+        dashboard: {
+            // totals صف واحد بس، فبناخد أول عنصر (rows[0])
+            totals: totals[0] || { orders: 0, goods: 0, shipping: 0, total: 0 },
+            by_status: byStatus,
+            by_trader: byTrader,
+            by_city: byCity,
+            by_month: byMonth,
+        },
+    });
+}
+
 /* ------------------------------------------------------------
    8) التوجيه: نشوف الـ action و ننادي الدالة المناسبة
    زي switch اللي كانت في آخر api.php بالظبط.
@@ -341,6 +429,7 @@ app.all('/api', async (req, res) => {
             case 'list_traders': return await doListTraders(req, res);
             case 'list_cities':  return await doListCities(req, res);
             case 'create_order': return await doCreateOrder(req, res);
+            case 'dashboard':    return await doDashboard(req, res);
             default:
                 return jsonFail(res, 'عملية غير معروفة: ' + action, 404);
         }
