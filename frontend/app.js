@@ -42,7 +42,7 @@ async function api(action, options = {}) {
 // اختصار لـ document.getElementById
 const $ = (id) => document.getElementById(id);
 
-// بنحمي الصفحة من أي HTML جوه البيانات (اسم عميل فيه <script> مثلا)
+// بنحمي الصفحة من أي HTML جوه البيانات (اسم تاجر فيه <script> مثلا)
 function esc(value) {
     return String(value ?? '')
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -111,19 +111,22 @@ async function loadOrders() {
 
         // لو مفيش طلبات، بنكتب سطر واحد في نص الجدول
         if (data.orders.length === 0) {
-            tbody.innerHTML = '<tr><td class="empty-row" colspan="7">مفيش طلبات لسه</td></tr>';
+            tbody.innerHTML = '<tr><td class="empty-row" colspan="8">مفيش طلبات لسه</td></tr>';
             $('orders-count').textContent = '';
             return;
         }
 
         // بنبني صف HTML لكل طلب
+        // لاحظ: الشحن و الإجمالي (o.shipping_cost و o.total_cost) جايين
+        // جاهزين من الداتابيز. الصفحة مش بتحسب أي حاجة، بتعرض بس.
         tbody.innerHTML = data.orders.map((o) => `
             <tr>
                 <td>${esc(o.order_no)}</td>
                 <td>${esc(o.trader_name)}</td>
-                <td>${esc(o.customer_name)}</td>
                 <td>${esc(o.city_name)}</td>
-                <td class="num">${money(o.order_cost)}</td>
+                <td class="num">${money(o.goods_cost)}</td>
+                <td class="num">${money(o.shipping_cost)}</td>
+                <td class="num"><strong>${money(o.total_cost)}</strong></td>
                 <td>${badge(o.status)}</td>
                 <td>${shortDate(o.created_at)}</td>
             </tr>
@@ -133,7 +136,7 @@ async function loadOrders() {
         $('orders-count').textContent = data.orders.length + ' طلب';
     } catch (err) {
         // لو السيرفر وقع أو الداتابيز مش متوصلة
-        tbody.innerHTML = '<tr><td class="empty-row" colspan="7">' + esc(err.message) + '</td></tr>';
+        tbody.innerHTML = '<tr><td class="empty-row" colspan="8">' + esc(err.message) + '</td></tr>';
     }
 }
 
@@ -155,7 +158,7 @@ function openModal() {
     $('order-error').hidden = true;     // ننضف رسالة الخطأ القديمة
     $('order-form').reset();            // ننضف الخانات
     $('order-modal').classList.add('open');
-    $('customer_name').focus();
+    $('goods_cost').focus();
 }
 
 function closeModal() {
@@ -167,12 +170,11 @@ async function saveOrder(event) {
     event.preventDefault();             // نمنع الفورم إنه يعمل refresh للصفحة
 
     // بنجمع اللي المستخدم كتبه في الخانات
+    // بنبعت تكلفة البضاعة بس: الشحن و الإجمالي الداتابيز بتحسبهم.
     const body = {
-        customer_name: $('customer_name').value.trim(),
-        phone:         $('phone').value.trim(),
-        trader_id:     Number($('trader_id').value),
-        city_id:       Number($('city_id').value),
-        order_cost:    Number($('order_cost').value),
+        trader_id:  Number($('trader_id').value),
+        city_id:    Number($('city_id').value),
+        goods_cost: Number($('goods_cost').value),
     };
 
     try {

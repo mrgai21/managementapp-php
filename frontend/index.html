@@ -127,9 +127,10 @@
                     <tr>
                         <th>رقم الطلب</th>
                         <th>التاجر</th>
-                        <th>العميل</th>
                         <th>المدينة</th>
-                        <th class="num">تكلفة الطلب</th>
+                        <th class="num">تكلفة البضاعة</th>
+                        <th class="num">الشحن (10%)</th>
+                        <th class="num">الإجمالي</th>
                         <th>الحالة</th>
                         <th>التاريخ</th>
                     </tr>
@@ -162,18 +163,9 @@
                 <!-- مكان رسالة الخطأ جوه المودال -->
                 <div class="alert alert-error" id="order-error" hidden></div>
 
-                <div class="form-grid">
-                    <div class="field">
-                        <label for="customer_name">اسم العميل</label>
-                        <input id="customer_name" name="customer_name" required>
-                    </div>
-
-                    <div class="field">
-                        <label for="phone">التليفون</label>
-                        <input id="phone" name="phone" required>
-                    </div>
-
-                    <!-- الاختيارين دول بيتعبوا من الداتابيز (traders و cities) -->
+                <div class="form-grid">                    <!-- شركة الشحن هي الحلقة اللي بين الشركة المنتجة و التاجر،
+                         فعشان كده الطلب فيه التاجر بس (مفيش اسم عميل).
+                         و التاجر بيختاره من جدول traders. -->
                     <div class="field">
                         <label for="trader_id">التاجر</label>
                         <select id="trader_id" name="trader_id" required></select>
@@ -184,11 +176,18 @@
                         <select id="city_id" name="city_id" required></select>
                     </div>
 
+                    <!-- بنكتب تكلفة البضاعة بس. الشحن (10%) و الإجمالي
+                         الداتابيز هي اللي بتحسبهم، عشان كده مش بنسأل عنهم هنا. -->
                     <div class="field">
-                        <label for="order_cost">تكلفة الطلب (جنيه)</label>
-                        <input id="order_cost" name="order_cost" type="number" min="0" step="0.01" required>
+                        <label for="goods_cost">تكلفة البضاعة (جنيه)</label>
+                        <input id="goods_cost" name="goods_cost" type="number" min="0" step="0.01" required>
                     </div>
                 </div>
+
+                <p class="muted small" style="margin:10px 2px 0">
+                    تكلفة الشحن 10% من تكلفة البضاعة، و الإجمالي = البضاعة + الشحن.
+                    الاتنين بيتحسبوا في الداتابيز نفسها و يظهروا في الجدول بعد الحفظ.
+                </p>
             </div>
 
             <!-- أزرار المودال -->
