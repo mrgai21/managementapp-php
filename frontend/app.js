@@ -1,7 +1,7 @@
 /* ============================================================
    AL-ARABI - ملف الجافاسكريبت الوحيد
    وظيفته 3 حاجات بس:
-     1) يكلم الـ API (ملف api.php) و يجيب البيانات
+     1) يكلم الـ API (سيرفر Node.js) و يجيب البيانات
      2) يحط البيانات في الجدول
      3) يبعت الطلب الجديد لما تدوس "حفظ"
    مفيش أي مكتبة خارجية و مفيش build step.
@@ -9,8 +9,9 @@
 
 /* ---------- 1) عنوان الـ API ----------
    لاحظ: ملف واحد بس، و بنغير العملية بالـ ?action=
-   مثلا: api.php?action=list_orders */
-const API = '../backend/api.php';
+   و ده مسار نسبي: الصفحة و الـ API على نفس السيرفر
+   مثلا: /api?action=list_orders */
+const API = '/api';
 
 /* ---------- 2) دالة واحدة بتكلم السيرفر ----------
    action = اسم العملية (login / list_orders / create_order ...)
@@ -106,7 +107,7 @@ async function loadOrders() {
     const tbody = $('orders-body');
 
     try {
-        const data = await api('list_orders');   // GET api.php?action=list_orders
+        const data = await api('list_orders');   // GET /api?action=list_orders
 
         // لو مفيش طلبات، بنكتب سطر واحد في نص الجدول
         if (data.orders.length === 0) {
@@ -175,7 +176,7 @@ async function saveOrder(event) {
     };
 
     try {
-        // POST api.php?action=create_order
+        // POST /api?action=create_order
         await api('create_order', { method: 'POST', body: body });
 
         closeModal();       // قفل المودال
@@ -192,7 +193,7 @@ async function login(event) {
     event.preventDefault();
 
     try {
-        // POST api.php?action=login
+        // POST /api?action=login
         await api('login', {
             method: 'POST',
             body: { email: $('email').value.trim(), password: $('password').value },
@@ -216,7 +217,7 @@ async function logout() {
    لو فيه جلسة مفتوحة، بندخل على طول. لو لأ، بنعرض شاشة الدخول. */
 async function start() {
     try {
-        const data = await api('me');   // GET api.php?action=me
+        const data = await api('me');   // GET /api?action=me
         showApp(data.user);
         await fillSelects();
         await loadOrders();
